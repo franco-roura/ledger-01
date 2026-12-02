@@ -260,6 +260,34 @@ message PreviewImportResponse {
   repeated ImportRow rows = 1;
   // Data rows in the file.
   int32 total = 2;
+  // A card statement's predicted instalments that are due on it (dated up to 10 days after the
+  // statement), soonest first. The review asks which row each one was.
+  repeated ImportPrediction predictions = 3;
+}
+
+// A predicted instalment due on the statement being imported.
+message ImportPrediction {
+  // The predicted transaction.
+  string id = 1;
+  string wallet_id = 2;
+  string occurred_on = 3;
+  int64 amount_minor = 4;
+  string note = 5;
+  string category_id = 6;
+  // How many predictions of the same purchase come after this one.
+  int32 later_count = 7;
+  // Index of the row it most likely is (same purchase and instalment number), or -1.
+  int32 suggested_row = 8;
+}
+
+// What the review decided for a due prediction. Predictions left out stay as they are.
+message PredictionChoice {
+  string id = 1;
+  // Index of the imported row it was (that row replaces it), or -1 for none.
+  int32 row = 2;
+  // With row -1: remove it and the purchase's later predictions (paid off early or refunded).
+  // Otherwise it stays as upcoming debt.
+  bool remove = 3;
 }
 
 message ImportChoice {
@@ -278,6 +306,9 @@ message CommitImportRequest {
   repeated ImportChoice rows = 3;
   // Remember the mapping for this wallet's next import.
   bool save_mapping = 4;
+  // For a card statement: the review's choices for its due predictions. Importing a statement
+  // also predicts the instalments still to come of each instalment row ("2/6") it imports.
+  repeated PredictionChoice predictions = 5;
 }
 
 message CommitImportResponse {

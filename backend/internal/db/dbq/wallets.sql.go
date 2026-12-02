@@ -97,7 +97,7 @@ const getWallet = `-- name: GetWallet :one
 SELECT w.id, w.household_id, w.name, w.currency, w.initial_balance_minor, w.hidden, w.position, w.archived_at, w.created_at, w.updated_at, w.type,
        c.minor_units,
        coalesce((SELECT sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
-                 FROM transactions t WHERE t.wallet_id = w.id AND t.occurred_on <= $1), 0)::bigint AS movement_minor,
+                 FROM transactions t WHERE t.wallet_id = w.id AND t.occurred_on <= $1 AND t.prediction_key IS NULL), 0)::bigint AS movement_minor,
        (SELECT count(*) FROM transactions t WHERE t.wallet_id = w.id)::bigint AS transaction_count
 FROM wallets w
 JOIN currencies c ON c.code = w.currency
@@ -206,7 +206,7 @@ LEFT JOIN (
     -- Upcoming rows (after today) don't move the balance yet, but they count as transactions.
     SELECT t.wallet_id,
            sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
-               FILTER (WHERE t.occurred_on <= $1) AS movement,
+               FILTER (WHERE t.occurred_on <= $1 AND t.prediction_key IS NULL) AS movement,
            count(*) AS cnt
     FROM transactions t
     WHERE t.household_id = $2

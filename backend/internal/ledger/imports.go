@@ -392,6 +392,8 @@ type importRead struct {
 	cards  map[string]*Wallet
 	payers []Wallet
 	rows   []ImportRow
+	// A card statement's predicted instalments that are due on it.
+	predictions []ImportPrediction
 }
 
 // target is the wallet a row imports into.
@@ -604,22 +606,33 @@ func (s *Service) readImport(ctx context.Context, q *dbq.Queries, a Actor, batch
 			rd.rows[idx[j]] = r
 		}
 	}
-	return rd, s.assignCardDebits(ctx, q, a, rd.rows, rd.cards, rd.payers)
+	if err := s.assignCardDebits(ctx, q, a, rd.rows, rd.cards, rd.payers); err != nil {
+		return rd, err
+	}
+	rd.predictions, err = s.duePredictions(ctx, q, a, rd)
+	return rd, err
 }
 
 // PreviewImport reads a staged upload with a mapping: every data row, or the first limit ones.
 // Returns the rows and how many data rows the file has.
 func (s *Service) PreviewImport(ctx context.Context, a Actor, batchID uuid.UUID, m importer.Mapping, limit int) ([]ImportRow, int, error) {
+	rows, total, _, err := s.ReviewImport(ctx, a, batchID, m, limit)
+	return rows, total, err
+}
+
+// ReviewImport is PreviewImport plus, for a card statement, the predicted instalments due on it
+// (each with the row it most likely is).
+func (s *Service) ReviewImport(ctx context.Context, a Actor, batchID uuid.UUID, m importer.Mapping, limit int) ([]ImportRow, int, []ImportPrediction, error) {
 	rd, err := s.readImport(ctx, s.q, a, batchID, m)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, nil, err
 	}
 	rows := rd.rows
 	total := len(rows)
 	if limit > 0 && limit < len(rows) {
 		rows = rows[:limit]
 	}
-	return rows, total, nil
+	return rows, total, rd.predictions, nil
 }
 
 // CommitImport imports the chosen rows of a staged upload in one database transaction, each
@@ -628,6 +641,15 @@ func (s *Service) PreviewImport(ctx context.Context, a Actor, batchID uuid.UUID,
 // debits that paid them into transfers. With saveMapping the mapping becomes the suggestion for
 // the wallet's next import (for a card statement, every card wallet's).
 func (s *Service) CommitImport(ctx context.Context, a Actor, batchID uuid.UUID, m importer.Mapping, choices []ImportChoice, saveMapping bool) (int64, error) {
+	return s.CommitImportReview(ctx, a, batchID, m, choices, nil, saveMapping)
+}
+
+// CommitImportReview is CommitImport with the review's choices for the predicted instalments due
+// on a card statement (ones left out stay as they are). Importing a statement also predicts the
+// instalments still to come of each instalment row it imports.
+func (s *Service) CommitImportReview(ctx context.Context, a Actor, batchID uuid.UUID, m importer.Mapping, choices []ImportChoice,
+	predictions []PredictionChoice, saveMapping bool,
+) (int64, error) {
 	if len(choices) == 0 {
 		return 0, invalid("rows", "choose at least one row to import")
 	}
@@ -669,6 +691,7 @@ func (s *Service) CommitImport(ctx context.Context, a Actor, batchID uuid.UUID, 
 			return inserts[id], refs[id]
 		}
 		chosen := map[int]bool{}
+		rowTx, rowCategory := map[int]uuid.UUID{}, map[int]uuid.UUID{}
 		var payments []int // choices that are card payments
 		for i, c := range choices {
 			field := fmt.Sprintf("rows[%d]", i)
@@ -718,6 +741,7 @@ func (s *Service) CommitImport(ctx context.Context, a Actor, batchID uuid.UUID, 
 				return invalid(field+".category_id", "row %d is %s, so it needs an %s category", c.Index+1, r.Kind, r.Kind)
 			}
 			txID := newID()
+			rowTx[c.Index], rowCategory[c.Index] = txID, c.CategoryID
 			p.Ids = append(p.Ids, txID)
 			ref.add(r, txID)
 			for _, d := range r.DiscountRows {
@@ -762,6 +786,13 @@ func (s *Service) CommitImport(ctx context.Context, a Actor, batchID uuid.UUID, 
 					return err
 				}
 			}
+		}
+		if isStatement(m) {
+			if err := s.applyPredictions(ctx, q, a, rd, rd.predictions, predictions, rowTx, rowCategory); err != nil {
+				return err
+			}
+		} else if len(predictions) > 0 {
+			return invalid("predictions", "only a card statement has predicted instalments")
 		}
 		if saveMapping {
 			if err := s.saveImportProfiles(ctx, q, a, rd, m); err != nil {

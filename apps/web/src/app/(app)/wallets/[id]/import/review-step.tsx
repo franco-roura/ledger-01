@@ -49,6 +49,7 @@ import {
   viewRows,
 } from "@/lib/imports";
 import { formatDay } from "@/lib/period";
+import { initialPredictionPicks, type PredictionPick, PredictionsPanel } from "./predictions-panel";
 
 const PAGE = 50;
 
@@ -108,13 +109,16 @@ export function ReviewStep({
   const [remember, setRemember] = useState(true);
   const [missing, setMissing] = useState<number | null>(null);
   const [ruleFor, setRuleFor] = useState<ImportRow | null>(null);
+  const [predictionPicks, setPredictionPicks] = useState<Map<string, PredictionPick>>(new Map());
   const commit = useMutation(ImportService.method.commitImport);
+  const predictions = q.data?.predictions ?? [];
 
   // Start from the server's suggestions once the rows arrive.
   useEffect(() => {
     if (q.data && selected === null) {
       setSelected(initialSelection(q.data.rows));
       setPicks(initialCategories(q.data.rows));
+      setPredictionPicks(initialPredictionPicks(q.data.predictions));
     }
   }, [q.data, selected]);
 
@@ -185,6 +189,15 @@ export function ReviewStep({
     const gap = firstMissingCategory(rows, sel, picks);
     if (gap) return rejectRow(gap.index, `Choose a category for row ${gap.index + 1}`);
     const chosen = rows.filter((r) => sel.has(r.index) && canChoose(r));
+    // A prediction can only be replaced by a line that is imported.
+    const unticked = predictions.find((p) => {
+      const row = predictionPicks.get(p.id)?.row ?? -1;
+      return row >= 0 && !sel.has(row);
+    });
+    if (unticked) {
+      toast.error(`Tick the line ${unticked.note} was, or choose "Not on this statement"`);
+      return;
+    }
     try {
       const res = await commit.mutateAsync({
         batchId,
@@ -195,6 +208,10 @@ export function ReviewStep({
           note: needsCategory(r) ? names.get(r.index) : undefined,
         })),
         saveMapping: remember,
+        predictions: predictions.map((p) => {
+          const pick = predictionPicks.get(p.id) ?? { row: -1, remove: false };
+          return { id: p.id, row: pick.row, remove: pick.row < 0 && pick.remove };
+        }),
       });
       onDone(res.importedCount);
     } catch (err) {
@@ -276,6 +293,15 @@ export function ReviewStep({
           ` · ${counts.merged} ${counts.merged === 1 ? "discount" : "discounts"} merged`}
         {counts.failed > 0 && ` · ${counts.failed} can't be imported`}
       </p>
+
+      {predictions.length > 0 && (
+        <PredictionsPanel
+          predictions={predictions}
+          rows={rows}
+          picks={predictionPicks}
+          onChange={(pid, pick) => setPredictionPicks((m) => new Map(m).set(pid, pick))}
+        />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ToggleGroup

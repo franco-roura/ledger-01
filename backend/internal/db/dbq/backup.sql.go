@@ -454,7 +454,7 @@ func (q *Queries) BackupTransactionLabels(ctx context.Context, householdID uuid.
 
 const backupTransactions = `-- name: BackupTransactions :many
 SELECT id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, recurring_rule_id,
-       occurrence_date, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
+       occurrence_date, prediction_key, prediction_no, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
 FROM transactions WHERE household_id = $1 ORDER BY occurred_on, created_at, id
 `
 
@@ -469,6 +469,8 @@ type BackupTransactionsRow struct {
 	Note            string
 	RecurringRuleID *uuid.UUID
 	OccurrenceDate  *time.Time
+	PredictionKey   *string
+	PredictionNo    *int16
 	CreatedAt       time.Time
 	CreatedByEmail  string
 }
@@ -493,6 +495,8 @@ func (q *Queries) BackupTransactions(ctx context.Context, householdID uuid.UUID)
 			&i.Note,
 			&i.RecurringRuleID,
 			&i.OccurrenceDate,
+			&i.PredictionKey,
+			&i.PredictionNo,
 			&i.CreatedAt,
 			&i.CreatedByEmail,
 		); err != nil {
@@ -734,6 +738,7 @@ LEFT JOIN transactions o ON o.transfer_id = t.transfer_id AND o.id <> t.id
 LEFT JOIN wallets ow ON ow.id = o.wallet_id
 WHERE t.household_id = $1
   AND t.occurred_on <= $2
+  AND t.prediction_key IS NULL
   AND ($3::date IS NULL OR t.occurred_on >= $3::date)
   AND ($4::date IS NULL OR t.occurred_on <= $4::date)
   AND (cardinality($5::uuid[]) = 0 OR t.wallet_id = ANY ($5::uuid[]))
@@ -1048,6 +1053,8 @@ type RestoreTransactionsParams struct {
 	OccurrenceDate  *time.Time
 	CreatedBy       *uuid.UUID
 	CreatedAt       time.Time
+	PredictionKey   *string
+	PredictionNo    *int16
 }
 
 const restoreTransfer = `-- name: RestoreTransfer :exec

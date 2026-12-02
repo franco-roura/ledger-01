@@ -7,7 +7,7 @@ SELECT w.id,
        (w.initial_balance_minor + coalesce((
            SELECT sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
            FROM transactions t
-           WHERE t.wallet_id = w.id AND t.occurred_on < @from_date AND t.occurred_on <= @today), 0))::bigint AS opening_minor
+           WHERE t.wallet_id = w.id AND t.occurred_on < @from_date AND t.occurred_on <= @today AND t.prediction_key IS NULL), 0))::bigint AS opening_minor
 FROM wallets w
 WHERE w.household_id = @household_id
   AND w.archived_at IS NULL
@@ -21,6 +21,7 @@ WHERE t.household_id = @household_id
   AND t.wallet_id = ANY(@wallet_ids::uuid[])
   AND t.occurred_on BETWEEN @from_date AND @to_date
   AND t.occurred_on <= @today
+  AND t.prediction_key IS NULL
 ORDER BY t.occurred_on;
 
 -- name: TransferRates :many
@@ -55,4 +56,5 @@ WHERE t.household_id = @household_id
   AND t.wallet_id = ANY(@wallet_ids::uuid[])
   AND t.occurred_on BETWEEN @from_date AND @to_date
   AND t.occurred_on <= @today
+  AND t.prediction_key IS NULL
 ORDER BY t.occurred_on DESC, t.created_at DESC;

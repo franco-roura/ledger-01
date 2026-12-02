@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file ledger/v1/import.proto.
  */
 export const file_ledger_v1_import: GenFile = /*@__PURE__*/
-  fileDesc("ChZsZWRnZXIvdjEvaW1wb3J0LnByb3RvEglsZWRnZXIudjEi5wQKDUltcG9ydE1hcHBpbmcSEQoJc2tpcF9yb3dzGAsgASgFEhIKCmhhc19oZWFkZXIYASABKAgSEwoLZGF0ZV9jb2x1bW4YAiABKAUSEwoLZGF0ZV9mb3JtYXQYAyABKAkSGgoNYW1vdW50X2NvbHVtbhgEIAEoBUgAiAEBEhkKDGRlYml0X2NvbHVtbhgFIAEoBUgBiAEBEhoKDWNyZWRpdF9jb2x1bW4YBiABKAVIAogBARIjCgRzaWduGAcgASgOMhUubGVkZ2VyLnYxLkltcG9ydFNpZ24SNgoRZGVjaW1hbF9zZXBhcmF0b3IYCCABKA4yGy5sZWRnZXIudjEuRGVjaW1hbFNlcGFyYXRvchIYCgtub3RlX2NvbHVtbhgJIAEoBUgDiAEBEhwKD2NhdGVnb3J5X2NvbHVtbhgKIAEoBUgEiAEBEgwKBGJhbmsYDCABKAkSRAoPY2FyZF93YWxsZXRfaWRzGA4gAygLMisubGVkZ2VyLnYxLkltcG9ydE1hcHBpbmcuQ2FyZFdhbGxldElkc0VudHJ5EhkKEXBheWluZ193YWxsZXRfaWRzGA8gAygJEh8KE3BhaWRfZnJvbV93YWxsZXRfaWQYDSABKAlCAhgBGjQKEkNhcmRXYWxsZXRJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQhAKDl9hbW91bnRfY29sdW1uQg8KDV9kZWJpdF9jb2x1bW5CEAoOX2NyZWRpdF9jb2x1bW5CDgoMX25vdGVfY29sdW1uQhIKEF9jYXRlZ29yeV9jb2x1bW4ihQEKD0ltcG9ydFN0YXRlbWVudBIRCgliYW5rX25hbWUYASABKAkSEQoJaXNzdWVkX29uGAIgASgJEg4KBmR1ZV9vbhgDIAEoCRI2CgpjdXJyZW5jaWVzGAUgAygLMiIubGVkZ2VyLnYxLkltcG9ydFN0YXRlbWVudEN1cnJlbmN5SgQIBBAFIk8KF0ltcG9ydFN0YXRlbWVudEN1cnJlbmN5EhAKCGN1cnJlbmN5GAEgASgJEg0KBWxpbmVzGAIgASgFEhMKC3NwZW50X21pbm9yGAMgASgDIsgBCg9JbXBvcnRDYXJkRGViaXQSFgoOdHJhbnNhY3Rpb25faWQYASABKAkSEQoJd2FsbGV0X2lkGAIgASgJEhMKC3dhbGxldF9uYW1lGAMgASgJEhAKCGN1cnJlbmN5GAQgASgJEhQKDGFtb3VudF9taW5vchgFIAEoAxITCgtvY2N1cnJlZF9vbhgGIAEoCRIMCgRub3RlGAcgASgJEhIKCnBhcnRfbWlub3IYCCABKAMSFgoOcmF0ZV91bmNoZWNrZWQYCSABKAgiNwoKSW1wb3J0QmFuaxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2NvdW50cnkYAyABKAkiHAoLSW1wb3J0Q2VsbHMSDQoFY2VsbHMYASADKAkiywUKCUltcG9ydFJvdxINCgVpbmRleBgBIAEoBRINCgVjZWxscxgCIAMoCRINCgVlcnJvchgDIAEoCRITCgtvY2N1cnJlZF9vbhgEIAEoCRIUCgxhbW91bnRfbWlub3IYBSABKAMSKAoEa2luZBgGIAEoDjIaLmxlZGdlci52MS5UcmFuc2FjdGlvbktpbmQSDAoEbm90ZRgHIAEoCRITCgtjYXRlZ29yeV9pZBgIIAEoCRIXCg9jYXRlZ29yeV9zb3VyY2UYCSABKAkSEQoJZHVwbGljYXRlGAogASgIEjQKEGR1cGxpY2F0ZV9yZWFzb24YCyABKA4yGi5sZWRnZXIudjEuSW1wb3J0RHVwbGljYXRlEhIKCm1hdGNoX25vdGUYDCABKAkSEgoKbWF0Y2hfZGF0ZRgNIAEoCRIWCg5kaXNjb3VudF9taW5vchgOIAEoAxIWCg5kaXNjb3VudF9ub3RlcxgPIAMoCRIYCgttZXJnZWRfaW50bxgQIAEoBUgAiAEBEiAKGGRpc2NvdW50c190cmFuc2FjdGlvbl9pZBgRIAEoCRIWCg5kaXNjb3VudHNfbm90ZRgSIAEoCRIWCg5kaXNjb3VudHNfZGF0ZRgTIAEoCRIYCgtyZWZ1bmRlZF9ieRgUIAEoBUgBiAEBEhYKCXJlZnVuZF9vZhgVIAEoBUgCiAEBEhQKDHJlZnVuZHNfbm90ZRgWIAEoCRIUCgxyZWZ1bmRzX2RhdGUYFyABKAkSEQoJd2FsbGV0X2lkGBkgASgJEhAKCGN1cnJlbmN5GBogASgJEiwKCHBheW1lbnRzGBsgAygLMhoubGVkZ2VyLnYxLkltcG9ydENhcmREZWJpdBIOCgZyZW5hbWUYHCABKAlCDgoMX21lcmdlZF9pbnRvQg4KDF9yZWZ1bmRlZF9ieUIMCgpfcmVmdW5kX29mSgQIGBAZIlAKDENhdGVnb3J5UnVsZRIKCgJpZBgBIAEoCRIPCgdwYXR0ZXJuGAIgASgJEhMKC2NhdGVnb3J5X2lkGAMgASgJEg4KBnJlbmFtZRgEIAEoCSJQChdVcGxvYWRJbXBvcnRGaWxlUmVxdWVzdBIRCgl3YWxsZXRfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEg8KB2NvbnRlbnQYAyABKAwi3wIKGFVwbG9hZEltcG9ydEZpbGVSZXNwb25zZRIQCghiYXRjaF9pZBgBIAEoCRIUCgxjb2x1bW5fY291bnQYAiABKAUSEQoJcm93X2NvdW50GAMgASgFEiYKBnNhbXBsZRgEIAMoCzIWLmxlZGdlci52MS5JbXBvcnRDZWxscxIpCgdtYXBwaW5nGAUgASgLMhgubGVkZ2VyLnYxLkltcG9ydE1hcHBpbmcSFQoNc2F2ZWRfbWFwcGluZxgGIAEoCBIOCgZmb3JtYXQYByABKAkSEAoIZW5jb2RpbmcYCCABKAkSEQoJZGVsaW1pdGVyGAkgASgJEhQKDGRhdGVfZm9ybWF0cxgKIAMoCRIkCgViYW5rcxgLIAMoCzIVLmxlZGdlci52MS5JbXBvcnRCYW5rEi0KCXN0YXRlbWVudBgMIAEoCzIaLmxlZGdlci52MS5JbXBvcnRTdGF0ZW1lbnQiYgoUUHJldmlld0ltcG9ydFJlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSKQoHbWFwcGluZxgCIAEoCzIYLmxlZGdlci52MS5JbXBvcnRNYXBwaW5nEg0KBWxpbWl0GAMgASgFIkoKFVByZXZpZXdJbXBvcnRSZXNwb25zZRIiCgRyb3dzGAEgAygLMhQubGVkZ2VyLnYxLkltcG9ydFJvdxINCgV0b3RhbBgCIAEoBSJOCgxJbXBvcnRDaG9pY2USDQoFaW5kZXgYASABKAUSEwoLY2F0ZWdvcnlfaWQYAiABKAkSEQoEbm90ZRgDIAEoCUgAiAEBQgcKBV9ub3RlIo8BChNDb21taXRJbXBvcnRSZXF1ZXN0EhAKCGJhdGNoX2lkGAEgASgJEikKB21hcHBpbmcYAiABKAsyGC5sZWRnZXIudjEuSW1wb3J0TWFwcGluZxIlCgRyb3dzGAMgAygLMhcubGVkZ2VyLnYxLkltcG9ydENob2ljZRIUCgxzYXZlX21hcHBpbmcYBCABKAgiLgoUQ29tbWl0SW1wb3J0UmVzcG9uc2USFgoOaW1wb3J0ZWRfY291bnQYASABKAMiGgoYTGlzdENhdGVnb3J5UnVsZXNSZXF1ZXN0IkMKGUxpc3RDYXRlZ29yeVJ1bGVzUmVzcG9uc2USJgoFcnVsZXMYASADKAsyFy5sZWRnZXIudjEuQ2F0ZWdvcnlSdWxlIlEKGUNyZWF0ZUNhdGVnb3J5UnVsZVJlcXVlc3QSDwoHcGF0dGVybhgBIAEoCRITCgtjYXRlZ29yeV9pZBgCIAEoCRIOCgZyZW5hbWUYAyABKAkibwoaQ3JlYXRlQ2F0ZWdvcnlSdWxlUmVzcG9uc2USJQoEcnVsZRgBIAEoCzIXLmxlZGdlci52MS5DYXRlZ29yeVJ1bGUSEQoJcmVuYW1hYmxlGAIgASgFEhcKD3ByZXZpb3VzX3JlbmFtZRgDIAEoCSJdChlVcGRhdGVDYXRlZ29yeVJ1bGVSZXF1ZXN0EgoKAmlkGAEgASgJEg8KB3BhdHRlcm4YAiABKAkSEwoLY2F0ZWdvcnlfaWQYAyABKAkSDgoGcmVuYW1lGAQgASgJIlYKGlVwZGF0ZUNhdGVnb3J5UnVsZVJlc3BvbnNlEiUKBHJ1bGUYASABKAsyFy5sZWRnZXIudjEuQ2F0ZWdvcnlSdWxlEhEKCXJlbmFtYWJsZRgCIAEoBSJJCh1SZW5hbWVSdWxlVHJhbnNhY3Rpb25zUmVxdWVzdBIPCgdydWxlX2lkGAEgASgJEhcKD3ByZXZpb3VzX3JlbmFtZRgCIAEoCSI3Ch5SZW5hbWVSdWxlVHJhbnNhY3Rpb25zUmVzcG9uc2USFQoNcmVuYW1lZF9jb3VudBgBIAEoAyInChlEZWxldGVDYXRlZ29yeVJ1bGVSZXF1ZXN0EgoKAmlkGAEgASgJIhwKGkRlbGV0ZUNhdGVnb3J5UnVsZVJlc3BvbnNlKnMKCkltcG9ydFNpZ24SGwoXSU1QT1JUX1NJR05fVU5TUEVDSUZJRUQQABIjCh9JTVBPUlRfU0lHTl9ORUdBVElWRV9JU19FWFBFTlNFEAESIwofSU1QT1JUX1NJR05fUE9TSVRJVkVfSVNfRVhQRU5TRRACKm0KEERlY2ltYWxTZXBhcmF0b3ISIQodREVDSU1BTF9TRVBBUkFUT1JfVU5TUEVDSUZJRUQQABIZChVERUNJTUFMX1NFUEFSQVRPUl9ET1QQARIbChdERUNJTUFMX1NFUEFSQVRPUl9DT01NQRACKqYBCg9JbXBvcnREdXBsaWNhdGUSIAocSU1QT1JUX0RVUExJQ0FURV9VTlNQRUNJRklFRBAAEh0KGUlNUE9SVF9EVVBMSUNBVEVfSU1QT1JURUQQARIZChVJTVBPUlRfRFVQTElDQVRFX1NBTUUQAhIcChhJTVBPUlRfRFVQTElDQVRFX1NJTUlMQVIQAxIZChVJTVBPUlRfRFVQTElDQVRFX0ZJTEUQBDKJBgoNSW1wb3J0U2VydmljZRJbChBVcGxvYWRJbXBvcnRGaWxlEiIubGVkZ2VyLnYxLlVwbG9hZEltcG9ydEZpbGVSZXF1ZXN0GiMubGVkZ2VyLnYxLlVwbG9hZEltcG9ydEZpbGVSZXNwb25zZRJSCg1QcmV2aWV3SW1wb3J0Eh8ubGVkZ2VyLnYxLlByZXZpZXdJbXBvcnRSZXF1ZXN0GiAubGVkZ2VyLnYxLlByZXZpZXdJbXBvcnRSZXNwb25zZRJPCgxDb21taXRJbXBvcnQSHi5sZWRnZXIudjEuQ29tbWl0SW1wb3J0UmVxdWVzdBofLmxlZGdlci52MS5Db21taXRJbXBvcnRSZXNwb25zZRJeChFMaXN0Q2F0ZWdvcnlSdWxlcxIjLmxlZGdlci52MS5MaXN0Q2F0ZWdvcnlSdWxlc1JlcXVlc3QaJC5sZWRnZXIudjEuTGlzdENhdGVnb3J5UnVsZXNSZXNwb25zZRJhChJDcmVhdGVDYXRlZ29yeVJ1bGUSJC5sZWRnZXIudjEuQ3JlYXRlQ2F0ZWdvcnlSdWxlUmVxdWVzdBolLmxlZGdlci52MS5DcmVhdGVDYXRlZ29yeVJ1bGVSZXNwb25zZRJhChJVcGRhdGVDYXRlZ29yeVJ1bGUSJC5sZWRnZXIudjEuVXBkYXRlQ2F0ZWdvcnlSdWxlUmVxdWVzdBolLmxlZGdlci52MS5VcGRhdGVDYXRlZ29yeVJ1bGVSZXNwb25zZRJhChJEZWxldGVDYXRlZ29yeVJ1bGUSJC5sZWRnZXIudjEuRGVsZXRlQ2F0ZWdvcnlSdWxlUmVxdWVzdBolLmxlZGdlci52MS5EZWxldGVDYXRlZ29yeVJ1bGVSZXNwb25zZRJtChZSZW5hbWVSdWxlVHJhbnNhY3Rpb25zEigubGVkZ2VyLnYxLlJlbmFtZVJ1bGVUcmFuc2FjdGlvbnNSZXF1ZXN0GikubGVkZ2VyLnYxLlJlbmFtZVJ1bGVUcmFuc2FjdGlvbnNSZXNwb25zZUKjAQoNY29tLmxlZGdlci52MUILSW1wb3J0UHJvdG9QAVpAZ2l0aHViLmNvbS9mcmFuY28tcm91cmEvbGVkZ2VyLTAxL2JhY2tlbmQvZ2VuL2xlZGdlci92MTtsZWRnZXJ2MaICA0xYWKoCCUxlZGdlci5WMcoCCUxlZGdlclxWMeICFUxlZGdlclxWMVxHUEJNZXRhZGF0YeoCCkxlZGdlcjo6VjFiBnByb3RvMw", [file_ledger_v1_transaction]);
+  fileDesc("ChZsZWRnZXIvdjEvaW1wb3J0LnByb3RvEglsZWRnZXIudjEi5wQKDUltcG9ydE1hcHBpbmcSEQoJc2tpcF9yb3dzGAsgASgFEhIKCmhhc19oZWFkZXIYASABKAgSEwoLZGF0ZV9jb2x1bW4YAiABKAUSEwoLZGF0ZV9mb3JtYXQYAyABKAkSGgoNYW1vdW50X2NvbHVtbhgEIAEoBUgAiAEBEhkKDGRlYml0X2NvbHVtbhgFIAEoBUgBiAEBEhoKDWNyZWRpdF9jb2x1bW4YBiABKAVIAogBARIjCgRzaWduGAcgASgOMhUubGVkZ2VyLnYxLkltcG9ydFNpZ24SNgoRZGVjaW1hbF9zZXBhcmF0b3IYCCABKA4yGy5sZWRnZXIudjEuRGVjaW1hbFNlcGFyYXRvchIYCgtub3RlX2NvbHVtbhgJIAEoBUgDiAEBEhwKD2NhdGVnb3J5X2NvbHVtbhgKIAEoBUgEiAEBEgwKBGJhbmsYDCABKAkSRAoPY2FyZF93YWxsZXRfaWRzGA4gAygLMisubGVkZ2VyLnYxLkltcG9ydE1hcHBpbmcuQ2FyZFdhbGxldElkc0VudHJ5EhkKEXBheWluZ193YWxsZXRfaWRzGA8gAygJEh8KE3BhaWRfZnJvbV93YWxsZXRfaWQYDSABKAlCAhgBGjQKEkNhcmRXYWxsZXRJZHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQhAKDl9hbW91bnRfY29sdW1uQg8KDV9kZWJpdF9jb2x1bW5CEAoOX2NyZWRpdF9jb2x1bW5CDgoMX25vdGVfY29sdW1uQhIKEF9jYXRlZ29yeV9jb2x1bW4ihQEKD0ltcG9ydFN0YXRlbWVudBIRCgliYW5rX25hbWUYASABKAkSEQoJaXNzdWVkX29uGAIgASgJEg4KBmR1ZV9vbhgDIAEoCRI2CgpjdXJyZW5jaWVzGAUgAygLMiIubGVkZ2VyLnYxLkltcG9ydFN0YXRlbWVudEN1cnJlbmN5SgQIBBAFIk8KF0ltcG9ydFN0YXRlbWVudEN1cnJlbmN5EhAKCGN1cnJlbmN5GAEgASgJEg0KBWxpbmVzGAIgASgFEhMKC3NwZW50X21pbm9yGAMgASgDIsgBCg9JbXBvcnRDYXJkRGViaXQSFgoOdHJhbnNhY3Rpb25faWQYASABKAkSEQoJd2FsbGV0X2lkGAIgASgJEhMKC3dhbGxldF9uYW1lGAMgASgJEhAKCGN1cnJlbmN5GAQgASgJEhQKDGFtb3VudF9taW5vchgFIAEoAxITCgtvY2N1cnJlZF9vbhgGIAEoCRIMCgRub3RlGAcgASgJEhIKCnBhcnRfbWlub3IYCCABKAMSFgoOcmF0ZV91bmNoZWNrZWQYCSABKAgiNwoKSW1wb3J0QmFuaxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2NvdW50cnkYAyABKAkiHAoLSW1wb3J0Q2VsbHMSDQoFY2VsbHMYASADKAkiywUKCUltcG9ydFJvdxINCgVpbmRleBgBIAEoBRINCgVjZWxscxgCIAMoCRINCgVlcnJvchgDIAEoCRITCgtvY2N1cnJlZF9vbhgEIAEoCRIUCgxhbW91bnRfbWlub3IYBSABKAMSKAoEa2luZBgGIAEoDjIaLmxlZGdlci52MS5UcmFuc2FjdGlvbktpbmQSDAoEbm90ZRgHIAEoCRITCgtjYXRlZ29yeV9pZBgIIAEoCRIXCg9jYXRlZ29yeV9zb3VyY2UYCSABKAkSEQoJZHVwbGljYXRlGAogASgIEjQKEGR1cGxpY2F0ZV9yZWFzb24YCyABKA4yGi5sZWRnZXIudjEuSW1wb3J0RHVwbGljYXRlEhIKCm1hdGNoX25vdGUYDCABKAkSEgoKbWF0Y2hfZGF0ZRgNIAEoCRIWCg5kaXNjb3VudF9taW5vchgOIAEoAxIWCg5kaXNjb3VudF9ub3RlcxgPIAMoCRIYCgttZXJnZWRfaW50bxgQIAEoBUgAiAEBEiAKGGRpc2NvdW50c190cmFuc2FjdGlvbl9pZBgRIAEoCRIWCg5kaXNjb3VudHNfbm90ZRgSIAEoCRIWCg5kaXNjb3VudHNfZGF0ZRgTIAEoCRIYCgtyZWZ1bmRlZF9ieRgUIAEoBUgBiAEBEhYKCXJlZnVuZF9vZhgVIAEoBUgCiAEBEhQKDHJlZnVuZHNfbm90ZRgWIAEoCRIUCgxyZWZ1bmRzX2RhdGUYFyABKAkSEQoJd2FsbGV0X2lkGBkgASgJEhAKCGN1cnJlbmN5GBogASgJEiwKCHBheW1lbnRzGBsgAygLMhoubGVkZ2VyLnYxLkltcG9ydENhcmREZWJpdBIOCgZyZW5hbWUYHCABKAlCDgoMX21lcmdlZF9pbnRvQg4KDF9yZWZ1bmRlZF9ieUIMCgpfcmVmdW5kX29mSgQIGBAZIlAKDENhdGVnb3J5UnVsZRIKCgJpZBgBIAEoCRIPCgdwYXR0ZXJuGAIgASgJEhMKC2NhdGVnb3J5X2lkGAMgASgJEg4KBnJlbmFtZRgEIAEoCSJQChdVcGxvYWRJbXBvcnRGaWxlUmVxdWVzdBIRCgl3YWxsZXRfaWQYASABKAkSEQoJZmlsZV9uYW1lGAIgASgJEg8KB2NvbnRlbnQYAyABKAwi3wIKGFVwbG9hZEltcG9ydEZpbGVSZXNwb25zZRIQCghiYXRjaF9pZBgBIAEoCRIUCgxjb2x1bW5fY291bnQYAiABKAUSEQoJcm93X2NvdW50GAMgASgFEiYKBnNhbXBsZRgEIAMoCzIWLmxlZGdlci52MS5JbXBvcnRDZWxscxIpCgdtYXBwaW5nGAUgASgLMhgubGVkZ2VyLnYxLkltcG9ydE1hcHBpbmcSFQoNc2F2ZWRfbWFwcGluZxgGIAEoCBIOCgZmb3JtYXQYByABKAkSEAoIZW5jb2RpbmcYCCABKAkSEQoJZGVsaW1pdGVyGAkgASgJEhQKDGRhdGVfZm9ybWF0cxgKIAMoCRIkCgViYW5rcxgLIAMoCzIVLmxlZGdlci52MS5JbXBvcnRCYW5rEi0KCXN0YXRlbWVudBgMIAEoCzIaLmxlZGdlci52MS5JbXBvcnRTdGF0ZW1lbnQiYgoUUHJldmlld0ltcG9ydFJlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSKQoHbWFwcGluZxgCIAEoCzIYLmxlZGdlci52MS5JbXBvcnRNYXBwaW5nEg0KBWxpbWl0GAMgASgFInwKFVByZXZpZXdJbXBvcnRSZXNwb25zZRIiCgRyb3dzGAEgAygLMhQubGVkZ2VyLnYxLkltcG9ydFJvdxINCgV0b3RhbBgCIAEoBRIwCgtwcmVkaWN0aW9ucxgDIAMoCzIbLmxlZGdlci52MS5JbXBvcnRQcmVkaWN0aW9uIqsBChBJbXBvcnRQcmVkaWN0aW9uEgoKAmlkGAEgASgJEhEKCXdhbGxldF9pZBgCIAEoCRITCgtvY2N1cnJlZF9vbhgDIAEoCRIUCgxhbW91bnRfbWlub3IYBCABKAMSDAoEbm90ZRgFIAEoCRITCgtjYXRlZ29yeV9pZBgGIAEoCRITCgtsYXRlcl9jb3VudBgHIAEoBRIVCg1zdWdnZXN0ZWRfcm93GAggASgFIjsKEFByZWRpY3Rpb25DaG9pY2USCgoCaWQYASABKAkSCwoDcm93GAIgASgFEg4KBnJlbW92ZRgDIAEoCCJOCgxJbXBvcnRDaG9pY2USDQoFaW5kZXgYASABKAUSEwoLY2F0ZWdvcnlfaWQYAiABKAkSEQoEbm90ZRgDIAEoCUgAiAEBQgcKBV9ub3RlIsEBChNDb21taXRJbXBvcnRSZXF1ZXN0EhAKCGJhdGNoX2lkGAEgASgJEikKB21hcHBpbmcYAiABKAsyGC5sZWRnZXIudjEuSW1wb3J0TWFwcGluZxIlCgRyb3dzGAMgAygLMhcubGVkZ2VyLnYxLkltcG9ydENob2ljZRIUCgxzYXZlX21hcHBpbmcYBCABKAgSMAoLcHJlZGljdGlvbnMYBSADKAsyGy5sZWRnZXIudjEuUHJlZGljdGlvbkNob2ljZSIuChRDb21taXRJbXBvcnRSZXNwb25zZRIWCg5pbXBvcnRlZF9jb3VudBgBIAEoAyIaChhMaXN0Q2F0ZWdvcnlSdWxlc1JlcXVlc3QiQwoZTGlzdENhdGVnb3J5UnVsZXNSZXNwb25zZRImCgVydWxlcxgBIAMoCzIXLmxlZGdlci52MS5DYXRlZ29yeVJ1bGUiUQoZQ3JlYXRlQ2F0ZWdvcnlSdWxlUmVxdWVzdBIPCgdwYXR0ZXJuGAEgASgJEhMKC2NhdGVnb3J5X2lkGAIgASgJEg4KBnJlbmFtZRgDIAEoCSJvChpDcmVhdGVDYXRlZ29yeVJ1bGVSZXNwb25zZRIlCgRydWxlGAEgASgLMhcubGVkZ2VyLnYxLkNhdGVnb3J5UnVsZRIRCglyZW5hbWFibGUYAiABKAUSFwoPcHJldmlvdXNfcmVuYW1lGAMgASgJIl0KGVVwZGF0ZUNhdGVnb3J5UnVsZVJlcXVlc3QSCgoCaWQYASABKAkSDwoHcGF0dGVybhgCIAEoCRITCgtjYXRlZ29yeV9pZBgDIAEoCRIOCgZyZW5hbWUYBCABKAkiVgoaVXBkYXRlQ2F0ZWdvcnlSdWxlUmVzcG9uc2USJQoEcnVsZRgBIAEoCzIXLmxlZGdlci52MS5DYXRlZ29yeVJ1bGUSEQoJcmVuYW1hYmxlGAIgASgFIkkKHVJlbmFtZVJ1bGVUcmFuc2FjdGlvbnNSZXF1ZXN0Eg8KB3J1bGVfaWQYASABKAkSFwoPcHJldmlvdXNfcmVuYW1lGAIgASgJIjcKHlJlbmFtZVJ1bGVUcmFuc2FjdGlvbnNSZXNwb25zZRIVCg1yZW5hbWVkX2NvdW50GAEgASgDIicKGURlbGV0ZUNhdGVnb3J5UnVsZVJlcXVlc3QSCgoCaWQYASABKAkiHAoaRGVsZXRlQ2F0ZWdvcnlSdWxlUmVzcG9uc2UqcwoKSW1wb3J0U2lnbhIbChdJTVBPUlRfU0lHTl9VTlNQRUNJRklFRBAAEiMKH0lNUE9SVF9TSUdOX05FR0FUSVZFX0lTX0VYUEVOU0UQARIjCh9JTVBPUlRfU0lHTl9QT1NJVElWRV9JU19FWFBFTlNFEAIqbQoQRGVjaW1hbFNlcGFyYXRvchIhCh1ERUNJTUFMX1NFUEFSQVRPUl9VTlNQRUNJRklFRBAAEhkKFURFQ0lNQUxfU0VQQVJBVE9SX0RPVBABEhsKF0RFQ0lNQUxfU0VQQVJBVE9SX0NPTU1BEAIqpgEKD0ltcG9ydER1cGxpY2F0ZRIgChxJTVBPUlRfRFVQTElDQVRFX1VOU1BFQ0lGSUVEEAASHQoZSU1QT1JUX0RVUExJQ0FURV9JTVBPUlRFRBABEhkKFUlNUE9SVF9EVVBMSUNBVEVfU0FNRRACEhwKGElNUE9SVF9EVVBMSUNBVEVfU0lNSUxBUhADEhkKFUlNUE9SVF9EVVBMSUNBVEVfRklMRRAEMokGCg1JbXBvcnRTZXJ2aWNlElsKEFVwbG9hZEltcG9ydEZpbGUSIi5sZWRnZXIudjEuVXBsb2FkSW1wb3J0RmlsZVJlcXVlc3QaIy5sZWRnZXIudjEuVXBsb2FkSW1wb3J0RmlsZVJlc3BvbnNlElIKDVByZXZpZXdJbXBvcnQSHy5sZWRnZXIudjEuUHJldmlld0ltcG9ydFJlcXVlc3QaIC5sZWRnZXIudjEuUHJldmlld0ltcG9ydFJlc3BvbnNlEk8KDENvbW1pdEltcG9ydBIeLmxlZGdlci52MS5Db21taXRJbXBvcnRSZXF1ZXN0Gh8ubGVkZ2VyLnYxLkNvbW1pdEltcG9ydFJlc3BvbnNlEl4KEUxpc3RDYXRlZ29yeVJ1bGVzEiMubGVkZ2VyLnYxLkxpc3RDYXRlZ29yeVJ1bGVzUmVxdWVzdBokLmxlZGdlci52MS5MaXN0Q2F0ZWdvcnlSdWxlc1Jlc3BvbnNlEmEKEkNyZWF0ZUNhdGVnb3J5UnVsZRIkLmxlZGdlci52MS5DcmVhdGVDYXRlZ29yeVJ1bGVSZXF1ZXN0GiUubGVkZ2VyLnYxLkNyZWF0ZUNhdGVnb3J5UnVsZVJlc3BvbnNlEmEKElVwZGF0ZUNhdGVnb3J5UnVsZRIkLmxlZGdlci52MS5VcGRhdGVDYXRlZ29yeVJ1bGVSZXF1ZXN0GiUubGVkZ2VyLnYxLlVwZGF0ZUNhdGVnb3J5UnVsZVJlc3BvbnNlEmEKEkRlbGV0ZUNhdGVnb3J5UnVsZRIkLmxlZGdlci52MS5EZWxldGVDYXRlZ29yeVJ1bGVSZXF1ZXN0GiUubGVkZ2VyLnYxLkRlbGV0ZUNhdGVnb3J5UnVsZVJlc3BvbnNlEm0KFlJlbmFtZVJ1bGVUcmFuc2FjdGlvbnMSKC5sZWRnZXIudjEuUmVuYW1lUnVsZVRyYW5zYWN0aW9uc1JlcXVlc3QaKS5sZWRnZXIudjEuUmVuYW1lUnVsZVRyYW5zYWN0aW9uc1Jlc3BvbnNlQqMBCg1jb20ubGVkZ2VyLnYxQgtJbXBvcnRQcm90b1ABWkBnaXRodWIuY29tL2ZyYW5jby1yb3VyYS9sZWRnZXItMDEvYmFja2VuZC9nZW4vbGVkZ2VyL3YxO2xlZGdlcnYxogIDTFhYqgIJTGVkZ2VyLlYxygIJTGVkZ2VyXFYx4gIVTGVkZ2VyXFYxXEdQQk1ldGFkYXRh6gIKTGVkZ2VyOjpWMWIGcHJvdG8z", [file_ledger_v1_transaction]);
 
 /**
  * Which file columns hold what. Columns are 0-based; an unset optional column isn't mapped.
@@ -700,6 +700,14 @@ export type PreviewImportResponse = Message<"ledger.v1.PreviewImportResponse"> &
    * @generated from field: int32 total = 2;
    */
   total: number;
+
+  /**
+   * A card statement's predicted instalments that are due on it (dated up to 10 days after the
+   * statement), soonest first. The review asks which row each one was.
+   *
+   * @generated from field: repeated ledger.v1.ImportPrediction predictions = 3;
+   */
+  predictions: ImportPrediction[];
 };
 
 /**
@@ -708,6 +716,100 @@ export type PreviewImportResponse = Message<"ledger.v1.PreviewImportResponse"> &
  */
 export const PreviewImportResponseSchema: GenMessage<PreviewImportResponse> = /*@__PURE__*/
   messageDesc(file_ledger_v1_import, 11);
+
+/**
+ * A predicted instalment due on the statement being imported.
+ *
+ * @generated from message ledger.v1.ImportPrediction
+ */
+export type ImportPrediction = Message<"ledger.v1.ImportPrediction"> & {
+  /**
+   * The predicted transaction.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string wallet_id = 2;
+   */
+  walletId: string;
+
+  /**
+   * @generated from field: string occurred_on = 3;
+   */
+  occurredOn: string;
+
+  /**
+   * @generated from field: int64 amount_minor = 4;
+   */
+  amountMinor: bigint;
+
+  /**
+   * @generated from field: string note = 5;
+   */
+  note: string;
+
+  /**
+   * @generated from field: string category_id = 6;
+   */
+  categoryId: string;
+
+  /**
+   * How many predictions of the same purchase come after this one.
+   *
+   * @generated from field: int32 later_count = 7;
+   */
+  laterCount: number;
+
+  /**
+   * Index of the row it most likely is (same purchase and instalment number), or -1.
+   *
+   * @generated from field: int32 suggested_row = 8;
+   */
+  suggestedRow: number;
+};
+
+/**
+ * Describes the message ledger.v1.ImportPrediction.
+ * Use `create(ImportPredictionSchema)` to create a new message.
+ */
+export const ImportPredictionSchema: GenMessage<ImportPrediction> = /*@__PURE__*/
+  messageDesc(file_ledger_v1_import, 12);
+
+/**
+ * What the review decided for a due prediction. Predictions left out stay as they are.
+ *
+ * @generated from message ledger.v1.PredictionChoice
+ */
+export type PredictionChoice = Message<"ledger.v1.PredictionChoice"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Index of the imported row it was (that row replaces it), or -1 for none.
+   *
+   * @generated from field: int32 row = 2;
+   */
+  row: number;
+
+  /**
+   * With row -1: remove it and the purchase's later predictions (paid off early or refunded).
+   * Otherwise it stays as upcoming debt.
+   *
+   * @generated from field: bool remove = 3;
+   */
+  remove: boolean;
+};
+
+/**
+ * Describes the message ledger.v1.PredictionChoice.
+ * Use `create(PredictionChoiceSchema)` to create a new message.
+ */
+export const PredictionChoiceSchema: GenMessage<PredictionChoice> = /*@__PURE__*/
+  messageDesc(file_ledger_v1_import, 13);
 
 /**
  * @generated from message ledger.v1.ImportChoice
@@ -739,7 +841,7 @@ export type ImportChoice = Message<"ledger.v1.ImportChoice"> & {
  * Use `create(ImportChoiceSchema)` to create a new message.
  */
 export const ImportChoiceSchema: GenMessage<ImportChoice> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 12);
+  messageDesc(file_ledger_v1_import, 14);
 
 /**
  * @generated from message ledger.v1.CommitImportRequest
@@ -768,6 +870,14 @@ export type CommitImportRequest = Message<"ledger.v1.CommitImportRequest"> & {
    * @generated from field: bool save_mapping = 4;
    */
   saveMapping: boolean;
+
+  /**
+   * For a card statement: the review's choices for its due predictions. Importing a statement
+   * also predicts the instalments still to come of each instalment row ("2/6") it imports.
+   *
+   * @generated from field: repeated ledger.v1.PredictionChoice predictions = 5;
+   */
+  predictions: PredictionChoice[];
 };
 
 /**
@@ -775,7 +885,7 @@ export type CommitImportRequest = Message<"ledger.v1.CommitImportRequest"> & {
  * Use `create(CommitImportRequestSchema)` to create a new message.
  */
 export const CommitImportRequestSchema: GenMessage<CommitImportRequest> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 13);
+  messageDesc(file_ledger_v1_import, 15);
 
 /**
  * @generated from message ledger.v1.CommitImportResponse
@@ -792,7 +902,7 @@ export type CommitImportResponse = Message<"ledger.v1.CommitImportResponse"> & {
  * Use `create(CommitImportResponseSchema)` to create a new message.
  */
 export const CommitImportResponseSchema: GenMessage<CommitImportResponse> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 14);
+  messageDesc(file_ledger_v1_import, 16);
 
 /**
  * @generated from message ledger.v1.ListCategoryRulesRequest
@@ -805,7 +915,7 @@ export type ListCategoryRulesRequest = Message<"ledger.v1.ListCategoryRulesReque
  * Use `create(ListCategoryRulesRequestSchema)` to create a new message.
  */
 export const ListCategoryRulesRequestSchema: GenMessage<ListCategoryRulesRequest> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 15);
+  messageDesc(file_ledger_v1_import, 17);
 
 /**
  * @generated from message ledger.v1.ListCategoryRulesResponse
@@ -822,7 +932,7 @@ export type ListCategoryRulesResponse = Message<"ledger.v1.ListCategoryRulesResp
  * Use `create(ListCategoryRulesResponseSchema)` to create a new message.
  */
 export const ListCategoryRulesResponseSchema: GenMessage<ListCategoryRulesResponse> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 16);
+  messageDesc(file_ledger_v1_import, 18);
 
 /**
  * @generated from message ledger.v1.CreateCategoryRuleRequest
@@ -849,7 +959,7 @@ export type CreateCategoryRuleRequest = Message<"ledger.v1.CreateCategoryRuleReq
  * Use `create(CreateCategoryRuleRequestSchema)` to create a new message.
  */
 export const CreateCategoryRuleRequestSchema: GenMessage<CreateCategoryRuleRequest> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 17);
+  messageDesc(file_ledger_v1_import, 19);
 
 /**
  * @generated from message ledger.v1.CreateCategoryRuleResponse
@@ -882,7 +992,7 @@ export type CreateCategoryRuleResponse = Message<"ledger.v1.CreateCategoryRuleRe
  * Use `create(CreateCategoryRuleResponseSchema)` to create a new message.
  */
 export const CreateCategoryRuleResponseSchema: GenMessage<CreateCategoryRuleResponse> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 18);
+  messageDesc(file_ledger_v1_import, 20);
 
 /**
  * @generated from message ledger.v1.UpdateCategoryRuleRequest
@@ -914,7 +1024,7 @@ export type UpdateCategoryRuleRequest = Message<"ledger.v1.UpdateCategoryRuleReq
  * Use `create(UpdateCategoryRuleRequestSchema)` to create a new message.
  */
 export const UpdateCategoryRuleRequestSchema: GenMessage<UpdateCategoryRuleRequest> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 19);
+  messageDesc(file_ledger_v1_import, 21);
 
 /**
  * @generated from message ledger.v1.UpdateCategoryRuleResponse
@@ -938,7 +1048,7 @@ export type UpdateCategoryRuleResponse = Message<"ledger.v1.UpdateCategoryRuleRe
  * Use `create(UpdateCategoryRuleResponseSchema)` to create a new message.
  */
 export const UpdateCategoryRuleResponseSchema: GenMessage<UpdateCategoryRuleResponse> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 20);
+  messageDesc(file_ledger_v1_import, 22);
 
 /**
  * @generated from message ledger.v1.RenameRuleTransactionsRequest
@@ -962,7 +1072,7 @@ export type RenameRuleTransactionsRequest = Message<"ledger.v1.RenameRuleTransac
  * Use `create(RenameRuleTransactionsRequestSchema)` to create a new message.
  */
 export const RenameRuleTransactionsRequestSchema: GenMessage<RenameRuleTransactionsRequest> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 21);
+  messageDesc(file_ledger_v1_import, 23);
 
 /**
  * @generated from message ledger.v1.RenameRuleTransactionsResponse
@@ -979,7 +1089,7 @@ export type RenameRuleTransactionsResponse = Message<"ledger.v1.RenameRuleTransa
  * Use `create(RenameRuleTransactionsResponseSchema)` to create a new message.
  */
 export const RenameRuleTransactionsResponseSchema: GenMessage<RenameRuleTransactionsResponse> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 22);
+  messageDesc(file_ledger_v1_import, 24);
 
 /**
  * @generated from message ledger.v1.DeleteCategoryRuleRequest
@@ -996,7 +1106,7 @@ export type DeleteCategoryRuleRequest = Message<"ledger.v1.DeleteCategoryRuleReq
  * Use `create(DeleteCategoryRuleRequestSchema)` to create a new message.
  */
 export const DeleteCategoryRuleRequestSchema: GenMessage<DeleteCategoryRuleRequest> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 23);
+  messageDesc(file_ledger_v1_import, 25);
 
 /**
  * @generated from message ledger.v1.DeleteCategoryRuleResponse
@@ -1009,7 +1119,7 @@ export type DeleteCategoryRuleResponse = Message<"ledger.v1.DeleteCategoryRuleRe
  * Use `create(DeleteCategoryRuleResponseSchema)` to create a new message.
  */
 export const DeleteCategoryRuleResponseSchema: GenMessage<DeleteCategoryRuleResponse> = /*@__PURE__*/
-  messageDesc(file_ledger_v1_import, 24);
+  messageDesc(file_ledger_v1_import, 26);
 
 /**
  * Which amounts are money going out.

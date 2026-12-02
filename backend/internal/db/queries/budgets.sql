@@ -93,6 +93,7 @@ WHERE t.household_id = @household_id
   AND t.kind = 'expense'
   AND t.occurred_on BETWEEN @from_date AND @to_date
   AND t.occurred_on <= @today
+  AND t.prediction_key IS NULL
   AND (CASE WHEN @all_wallets::bool THEN w.archived_at IS NULL ELSE t.wallet_id = ANY(@wallet_ids::uuid[]) END)
   AND (@all_categories::bool OR t.category_id = ANY(@category_ids::uuid[]))
 ORDER BY t.occurred_on DESC, t.created_at DESC;

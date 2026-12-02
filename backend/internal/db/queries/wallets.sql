@@ -9,7 +9,7 @@ LEFT JOIN (
     -- Upcoming rows (after today) don't move the balance yet, but they count as transactions.
     SELECT t.wallet_id,
            sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
-               FILTER (WHERE t.occurred_on <= @today) AS movement,
+               FILTER (WHERE t.occurred_on <= @today AND t.prediction_key IS NULL) AS movement,
            count(*) AS cnt
     FROM transactions t
     WHERE t.household_id = @household_id
@@ -24,7 +24,7 @@ ORDER BY w.position, w.created_at;
 SELECT w.*,
        c.minor_units,
        coalesce((SELECT sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
-                 FROM transactions t WHERE t.wallet_id = w.id AND t.occurred_on <= @today), 0)::bigint AS movement_minor,
+                 FROM transactions t WHERE t.wallet_id = w.id AND t.occurred_on <= @today AND t.prediction_key IS NULL), 0)::bigint AS movement_minor,
        (SELECT count(*) FROM transactions t WHERE t.wallet_id = w.id)::bigint AS transaction_count
 FROM wallets w
 JOIN currencies c ON c.code = w.currency

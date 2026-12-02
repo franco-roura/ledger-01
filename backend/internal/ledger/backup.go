@@ -23,8 +23,8 @@ import (
 // strings and dates are "YYYY-MM-DD", as everywhere else.
 const (
 	BackupFormat = "ledger-01-backup"
-	// Version 2 added members and creator emails; version 3 wallet types and valuations. Older
-	// files still restore (their wallets become bank wallets).
+	// Version 2 added members and creator emails; version 3 wallet types, valuations and predicted
+	// instalments. Older files still restore (their wallets become bank wallets).
 	BackupVersion = 3
 	// BackupMaxBytes caps a backup once uncompressed, so a small gzip can't expand without end.
 	BackupMaxBytes = 64 << 20
@@ -149,6 +149,9 @@ type BackupTransaction struct {
 	CreatedAt       time.Time   `json:"created_at"`
 	LabelIDs        []uuid.UUID `json:"label_ids,omitempty"`
 	CreatedBy       string      `json:"created_by,omitempty"`
+	// A predicted instalment: its purchase and instalment number (version 3).
+	PredictionKey string `json:"prediction_key,omitempty"`
+	PredictionNo  int16  `json:"prediction_no,omitempty"`
 }
 
 type BackupBudget struct {
@@ -332,7 +335,7 @@ func (s *Service) ExportBackup(ctx context.Context, a Actor) (*Backup, error) {
 			CategoryID: t.CategoryID, TransferID: t.TransferID, AmountMinor: t.AmountMinor,
 			OccurredOn: money.FormatDate(t.OccurredOn), Note: t.Note, RecurringRuleID: t.RecurringRuleID,
 			OccurrenceDate: optDate(t.OccurrenceDate), CreatedAt: t.CreatedAt, LabelIDs: byTx[t.ID],
-			CreatedBy: t.CreatedByEmail})
+			CreatedBy: t.CreatedByEmail, PredictionKey: deref(t.PredictionKey), PredictionNo: deref(t.PredictionNo)})
 	}
 
 	budgets, err := q.BackupBudgets(ctx, h)
@@ -775,9 +778,17 @@ func restoreBackup(ctx context.Context, q *dbq.Queries, a Actor, b *Backup, curr
 		if err != nil {
 			return err
 		}
-		rows = append(rows, dbq.RestoreTransactionsParams{ID: id, HouseholdID: h, WalletID: w, Kind: dbq.TransactionKind(t.Kind),
+		row := dbq.RestoreTransactionsParams{ID: id, HouseholdID: h, WalletID: w, Kind: dbq.TransactionKind(t.Kind),
 			CategoryID: cat, TransferID: tr, AmountMinor: t.AmountMinor, OccurredOn: on, Note: t.Note, RecurringRuleID: rule,
-			OccurrenceDate: occ, CreatedBy: by(t.CreatedBy), CreatedAt: t.CreatedAt})
+			OccurrenceDate: occ, CreatedBy: by(t.CreatedBy), CreatedAt: t.CreatedAt}
+		if t.PredictionKey != "" {
+			if t.Kind != string(KindExpense) || t.PredictionNo < 1 {
+				return invalid("content", "transaction %s: only an expense can be a predicted instalment", t.ID)
+			}
+			key, no := t.PredictionKey, t.PredictionNo
+			row.PredictionKey, row.PredictionNo = &key, &no
+		}
+		rows = append(rows, row)
 		ls, err := labels.all(t.LabelIDs)
 		if err != nil {
 			return err
@@ -953,4 +964,12 @@ func (s *Service) ExportTransactionsCsv(ctx context.Context, a Actor, f CsvFilte
 		return nil, 0, err
 	}
 	return buf.Bytes(), len(rows), nil
+}
+
+func deref[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
 }

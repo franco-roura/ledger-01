@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"fmt"
 
 	"connectrpc.com/connect"
 	v1 "github.com/franco-roura/ledger-01/backend/gen/ledger/v1"
@@ -183,7 +184,7 @@ func (s *Server) PreviewImport(ctx context.Context, req *connect.Request[v1.Prev
 	if err != nil {
 		return nil, s.fail(ctx, err)
 	}
-	rows, total, err := s.svc.PreviewImport(ctx, a, batch, m, int(req.Msg.Limit))
+	rows, total, preds, err := s.svc.ReviewImport(ctx, a, batch, m, int(req.Msg.Limit))
 	if err != nil {
 		return nil, s.fail(ctx, err)
 	}
@@ -191,7 +192,17 @@ func (s *Server) PreviewImport(ctx context.Context, req *connect.Request[v1.Prev
 	for i, r := range rows {
 		out[i] = importRowToProto(r)
 	}
-	return connect.NewResponse(&v1.PreviewImportResponse{Rows: out, Total: int32(total)}), nil
+	ps := make([]*v1.ImportPrediction, len(preds))
+	for i, p := range preds {
+		ps[i] = &v1.ImportPrediction{
+			Id: p.ID.String(), WalletId: p.WalletID.String(), OccurredOn: money.FormatDate(p.Date), AmountMinor: p.Amount,
+			Note: p.Note, LaterCount: int32(p.Later), SuggestedRow: int32(p.Suggested),
+		}
+		if p.CategoryID != nil {
+			ps[i].CategoryId = p.CategoryID.String()
+		}
+	}
+	return connect.NewResponse(&v1.PreviewImportResponse{Rows: out, Total: int32(total), Predictions: ps}), nil
 }
 
 func (s *Server) CommitImport(ctx context.Context, req *connect.Request[v1.CommitImportRequest]) (*connect.Response[v1.CommitImportResponse], error) {
@@ -220,7 +231,14 @@ func (s *Server) CommitImport(ctx context.Context, req *connect.Request[v1.Commi
 			return nil, s.fail(ctx, err)
 		}
 	}
-	n, err := s.svc.CommitImport(ctx, a, batch, mapping, choices, m.SaveMapping)
+	preds := make([]ledger.PredictionChoice, len(m.Predictions))
+	for i, p := range m.Predictions {
+		if preds[i].ID, err = parseID(fmt.Sprintf("predictions[%d].id", i), p.Id); err != nil {
+			return nil, s.fail(ctx, err)
+		}
+		preds[i].Row, preds[i].Remove = int(p.Row), p.Remove
+	}
+	n, err := s.svc.CommitImportReview(ctx, a, batch, mapping, choices, preds, m.SaveMapping)
 	if err != nil {
 		return nil, s.fail(ctx, err)
 	}

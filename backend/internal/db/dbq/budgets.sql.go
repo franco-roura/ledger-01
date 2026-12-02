@@ -64,6 +64,7 @@ WHERE t.household_id = $1
   AND t.kind = 'expense'
   AND t.occurred_on BETWEEN $2 AND $3
   AND t.occurred_on <= $4
+  AND t.prediction_key IS NULL
   AND (CASE WHEN $5::bool THEN w.archived_at IS NULL ELSE t.wallet_id = ANY($6::uuid[]) END)
   AND ($7::bool OR t.category_id = ANY($8::uuid[]))
 ORDER BY t.occurred_on DESC, t.created_at DESC

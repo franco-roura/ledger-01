@@ -497,6 +497,8 @@ type Transaction struct {
 	UpdatedAt       time.Time
 	RecurringRuleID *uuid.UUID
 	OccurrenceDate  *time.Time
+	PredictionKey   *string
+	PredictionNo    *int16
 }
 
 type TransactionLabel struct {
