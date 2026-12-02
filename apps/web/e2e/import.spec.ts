@@ -354,6 +354,7 @@ test("a card statement fills the card's wallet in each currency, and its debit b
   await expect(page.getByText(/^Imported 1 transactions into /)).toBeVisible();
 
   // In the account, the debit is now a transfer to the card's dollar wallet.
-  await page.goto(`/wallets/${bank.id}`);
+  // (November, when the debit was: the page shows the current month by default.)
+  await page.goto(`/wallets/${bank.id}?from=2026-11-01&to=2026-11-30`);
   await expect(page.getByText(`To ${cardName}`, { exact: false }).first()).toBeVisible();
 });
