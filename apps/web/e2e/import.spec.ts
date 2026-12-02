@@ -175,7 +175,7 @@ test("a REDIVA discount merges into its purchase, and a renamed import is still 
   await page.goto("/wallets");
   await page.getByRole("button", { name: "Add wallet" }).first().click();
   await page.getByLabel("Name").fill(walletName);
-  await page.getByRole("combobox").click();
+  await page.getByLabel("Currency").click();
   await page.getByPlaceholder("Search currency…").fill("UYU");
   await page.getByRole("option", { name: /^UYU/ }).click();
   await page.getByRole("button", { name: "Create wallet" }).click();
@@ -354,6 +354,7 @@ test("a card statement fills the card's wallet in each currency, and its debit b
   await expect(page.getByText(/^Imported 1 transactions into /)).toBeVisible();
 
   // In the account, the debit is now a transfer to the card's dollar wallet.
-  await page.goto(`/wallets/${bank.id}`);
+  // (November, when the debit was: the page shows the current month by default.)
+  await page.goto(`/wallets/${bank.id}?from=2026-11-01&to=2026-11-30`);
   await expect(page.getByText(`To ${cardName}`, { exact: false }).first()).toBeVisible();
 });
