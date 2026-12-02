@@ -186,7 +186,7 @@ FROM transactions t
 WHERE t.household_id = $1
   AND t.wallet_id = ANY($2::uuid[])
   AND t.kind IN ('expense', 'income')
-  AND t.occurred_on > $3
+  AND (t.occurred_on > $3 OR t.prediction_key IS NOT NULL)
 GROUP BY t.wallet_id, t.category_id, t.kind
 `
 
@@ -204,8 +204,9 @@ type UpcomingLiabilityRowsRow struct {
 	RowCount    int64
 }
 
-// Expenses and income dated after today on the given (liability) wallets, per wallet and
-// category. They are debt still to come, never spending.
+// Expenses and income dated after today on the given (liability) wallets, and predicted
+// instalments whatever their date, per wallet and category. They are debt still to come, never
+// spending.
 func (q *Queries) UpcomingLiabilityRows(ctx context.Context, arg UpcomingLiabilityRowsParams) ([]UpcomingLiabilityRowsRow, error) {
 	rows, err := q.db.Query(ctx, upcomingLiabilityRows, arg.HouseholdID, arg.WalletIds, arg.Today)
 	if err != nil {
@@ -239,7 +240,7 @@ SELECT v.wallet_id,
        (w.initial_balance_minor + coalesce((
            SELECT sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
            FROM transactions t
-           WHERE t.wallet_id = v.wallet_id AND t.occurred_on <= v.valued_on), 0))::bigint AS ledger_balance_minor
+           WHERE t.wallet_id = v.wallet_id AND t.occurred_on <= v.valued_on AND t.prediction_key IS NULL), 0))::bigint AS ledger_balance_minor
 FROM wallet_valuations v
 JOIN wallets w ON w.id = v.wallet_id
 WHERE v.household_id = $1 AND v.valued_on <= $2

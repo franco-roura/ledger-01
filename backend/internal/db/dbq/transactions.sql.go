@@ -53,7 +53,7 @@ INSERT INTO transactions (id, household_id, wallet_id, kind, category_id, transf
                           recurring_rule_id, occurrence_date)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
         $11, $12)
-RETURNING id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, created_by, created_at, updated_at, recurring_rule_id, occurrence_date
+RETURNING id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, created_by, created_at, updated_at, recurring_rule_id, occurrence_date, prediction_key, prediction_no
 `
 
 type CreateTransactionParams struct {
@@ -102,6 +102,8 @@ func (q *Queries) CreateTransaction(ctx context.Context, arg CreateTransactionPa
 		&i.UpdatedAt,
 		&i.RecurringRuleID,
 		&i.OccurrenceDate,
+		&i.PredictionKey,
+		&i.PredictionNo,
 	)
 	return i, err
 }
@@ -142,7 +144,7 @@ func (q *Queries) DeleteTransfers(ctx context.Context, arg DeleteTransfersParams
 }
 
 const getTransaction = `-- name: GetTransaction :one
-SELECT id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, created_by, created_at, updated_at, recurring_rule_id, occurrence_date FROM transactions WHERE id = $1 AND household_id = $2
+SELECT id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, created_by, created_at, updated_at, recurring_rule_id, occurrence_date, prediction_key, prediction_no FROM transactions WHERE id = $1 AND household_id = $2
 `
 
 type GetTransactionParams struct {
@@ -168,6 +170,8 @@ func (q *Queries) GetTransaction(ctx context.Context, arg GetTransactionParams) 
 		&i.UpdatedAt,
 		&i.RecurringRuleID,
 		&i.OccurrenceDate,
+		&i.PredictionKey,
+		&i.PredictionNo,
 	)
 	return i, err
 }
@@ -262,7 +266,8 @@ SELECT t.id,
        coalesce(tr.rate::text, '')::text AS transfer_rate,
        t.recurring_rule_id,
        r.frequency                       AS rule_frequency,
-       r.end_date                        AS rule_end_date
+       r.end_date                        AS rule_end_date,
+       (t.prediction_key IS NOT NULL)::bool AS predicted
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 LEFT JOIN transfers tr ON tr.id = t.transfer_id
@@ -271,6 +276,7 @@ LEFT JOIN recurring_rules r ON r.id = t.recurring_rule_id
 WHERE t.household_id = $1
   AND t.wallet_id = $2
   AND t.occurred_on BETWEEN $3 AND $4
+  AND t.prediction_key IS NULL
   AND (cardinality($5::uuid[]) = 0 OR t.category_id = ANY($5::uuid[]))
   AND (cardinality($6::uuid[]) = 0 OR t.created_by = ANY($6::uuid[]))
   AND ($7::text = '' OR strpos(lower(t.note), lower($7::text)) > 0)
@@ -321,6 +327,7 @@ type ListTransactionsRow struct {
 	RecurringRuleID        *uuid.UUID
 	RuleFrequency          *RecurringFrequency
 	RuleEndDate            *time.Time
+	Predicted              bool
 }
 
 func (q *Queries) ListTransactions(ctx context.Context, arg ListTransactionsParams) ([]ListTransactionsRow, error) {
@@ -368,6 +375,7 @@ func (q *Queries) ListTransactions(ctx context.Context, arg ListTransactionsPara
 			&i.RecurringRuleID,
 			&i.RuleFrequency,
 			&i.RuleEndDate,
+			&i.Predicted,
 		); err != nil {
 			return nil, err
 		}
@@ -402,14 +410,15 @@ SELECT t.id,
        coalesce(tr.rate::text, '')::text AS transfer_rate,
        t.recurring_rule_id,
        r.frequency                       AS rule_frequency,
-       r.end_date                        AS rule_end_date
+       r.end_date                        AS rule_end_date,
+       (t.prediction_key IS NOT NULL)::bool AS predicted
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 LEFT JOIN transfers tr ON tr.id = t.transfer_id
 LEFT JOIN wallets cw ON cw.id = CASE WHEN t.kind = 'transfer_out' THEN tr.to_wallet_id ELSE tr.from_wallet_id END
 LEFT JOIN recurring_rules r ON r.id = t.recurring_rule_id
 WHERE t.household_id = $1
-  AND t.occurred_on > $2
+  AND (t.occurred_on > $2 OR t.prediction_key IS NOT NULL)
   AND (CASE WHEN $3::uuid IS NULL
             THEN w.archived_at IS NULL AND t.kind <> 'transfer_in'
             ELSE t.wallet_id = $3::uuid END)
@@ -447,10 +456,11 @@ type ListUpcomingTransactionsRow struct {
 	RecurringRuleID        *uuid.UUID
 	RuleFrequency          *RecurringFrequency
 	RuleEndDate            *time.Time
+	Predicted              bool
 }
 
-// Rows dated after today, soonest first: one wallet's, or every non-archived wallet's with each
-// transfer listed once (its outgoing leg).
+// Rows dated after today, and predicted instalments whatever their date, soonest first: one
+// wallet's, or every non-archived wallet's with each transfer listed once (its outgoing leg).
 func (q *Queries) ListUpcomingTransactions(ctx context.Context, arg ListUpcomingTransactionsParams) ([]ListUpcomingTransactionsRow, error) {
 	rows, err := q.db.Query(ctx, listUpcomingTransactions,
 		arg.HouseholdID,
@@ -487,6 +497,7 @@ func (q *Queries) ListUpcomingTransactions(ctx context.Context, arg ListUpcoming
 			&i.RecurringRuleID,
 			&i.RuleFrequency,
 			&i.RuleEndDate,
+			&i.Predicted,
 		); err != nil {
 			return nil, err
 		}
@@ -507,6 +518,7 @@ FROM transactions t
 WHERE t.household_id = $1
   AND t.wallet_id = $2
   AND t.occurred_on BETWEEN $3 AND $4
+  AND t.prediction_key IS NULL
   AND (cardinality($5::uuid[]) = 0 OR t.category_id = ANY($5::uuid[]))
   AND (cardinality($6::uuid[]) = 0 OR t.created_by = ANY($6::uuid[]))
   AND ($7::text = '' OR strpos(lower(t.note), lower($7::text)) > 0)
@@ -578,7 +590,8 @@ SELECT t.id,
        coalesce(tr.rate::text, '')::text AS transfer_rate,
        t.recurring_rule_id,
        r.frequency                       AS rule_frequency,
-       r.end_date                        AS rule_end_date
+       r.end_date                        AS rule_end_date,
+       (t.prediction_key IS NOT NULL)::bool AS predicted
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 LEFT JOIN transfers tr ON tr.id = t.transfer_id
@@ -587,6 +600,7 @@ LEFT JOIN recurring_rules r ON r.id = t.recurring_rule_id
 WHERE t.household_id = $1
   AND (cardinality($2::uuid[]) = 0 OR t.wallet_id = ANY($2::uuid[]))
   AND t.occurred_on BETWEEN $3 AND $4
+  AND t.prediction_key IS NULL
   AND (cardinality($5::text[]) = 0 OR t.kind::text = ANY($5::text[]))
   AND (cardinality($6::uuid[]) = 0 OR t.category_id = ANY($6::uuid[]))
   AND (cardinality($7::uuid[]) = 0 OR t.created_by = ANY($7::uuid[]))
@@ -643,6 +657,7 @@ type SearchTransactionsRow struct {
 	RecurringRuleID        *uuid.UUID
 	RuleFrequency          *RecurringFrequency
 	RuleEndDate            *time.Time
+	Predicted              bool
 }
 
 // ListTransactions across the household's wallets (all of them when wallet_ids is empty), with
@@ -694,6 +709,7 @@ func (q *Queries) SearchTransactions(ctx context.Context, arg SearchTransactions
 			&i.RecurringRuleID,
 			&i.RuleFrequency,
 			&i.RuleEndDate,
+			&i.Predicted,
 		); err != nil {
 			return nil, err
 		}
@@ -714,7 +730,7 @@ SET kind         = $1,
     note         = $5,
     updated_at   = now()
 WHERE id = $6 AND household_id = $7 AND kind IN ('expense', 'income')
-RETURNING id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, created_by, created_at, updated_at, recurring_rule_id, occurrence_date
+RETURNING id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, created_by, created_at, updated_at, recurring_rule_id, occurrence_date, prediction_key, prediction_no
 `
 
 type UpdateTransactionParams struct {
@@ -753,6 +769,8 @@ func (q *Queries) UpdateTransaction(ctx context.Context, arg UpdateTransactionPa
 		&i.UpdatedAt,
 		&i.RecurringRuleID,
 		&i.OccurrenceDate,
+		&i.PredictionKey,
+		&i.PredictionNo,
 	)
 	return i, err
 }

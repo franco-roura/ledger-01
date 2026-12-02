@@ -21,7 +21,8 @@ SELECT t.id,
        coalesce(tr.rate::text, '')::text AS transfer_rate,
        t.recurring_rule_id,
        r.frequency                       AS rule_frequency,
-       r.end_date                        AS rule_end_date
+       r.end_date                        AS rule_end_date,
+       (t.prediction_key IS NOT NULL)::bool AS predicted
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 LEFT JOIN transfers tr ON tr.id = t.transfer_id
@@ -30,6 +31,7 @@ LEFT JOIN recurring_rules r ON r.id = t.recurring_rule_id
 WHERE t.household_id = @household_id
   AND t.wallet_id = @wallet_id
   AND t.occurred_on BETWEEN @from_date AND @to_date
+  AND t.prediction_key IS NULL
   AND (cardinality(@category_ids::uuid[]) = 0 OR t.category_id = ANY(@category_ids::uuid[]))
   AND (cardinality(@member_ids::uuid[]) = 0 OR t.created_by = ANY(@member_ids::uuid[]))
   AND (@note_query::text = '' OR strpos(lower(t.note), lower(@note_query::text)) > 0)
@@ -66,7 +68,8 @@ SELECT t.id,
        coalesce(tr.rate::text, '')::text AS transfer_rate,
        t.recurring_rule_id,
        r.frequency                       AS rule_frequency,
-       r.end_date                        AS rule_end_date
+       r.end_date                        AS rule_end_date,
+       (t.prediction_key IS NOT NULL)::bool AS predicted
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 LEFT JOIN transfers tr ON tr.id = t.transfer_id
@@ -75,6 +78,7 @@ LEFT JOIN recurring_rules r ON r.id = t.recurring_rule_id
 WHERE t.household_id = @household_id
   AND (cardinality(@wallet_ids::uuid[]) = 0 OR t.wallet_id = ANY(@wallet_ids::uuid[]))
   AND t.occurred_on BETWEEN @from_date AND @to_date
+  AND t.prediction_key IS NULL
   AND (cardinality(@kinds::text[]) = 0 OR t.kind::text = ANY(@kinds::text[]))
   AND (cardinality(@category_ids::uuid[]) = 0 OR t.category_id = ANY(@category_ids::uuid[]))
   AND (cardinality(@member_ids::uuid[]) = 0 OR t.created_by = ANY(@member_ids::uuid[]))
@@ -91,8 +95,8 @@ ORDER BY t.occurred_on DESC, t.created_at DESC, t.id DESC
 LIMIT @page_limit;
 
 -- name: ListUpcomingTransactions :many
--- Rows dated after today, soonest first: one wallet's, or every non-archived wallet's with each
--- transfer listed once (its outgoing leg).
+-- Rows dated after today, and predicted instalments whatever their date, soonest first: one
+-- wallet's, or every non-archived wallet's with each transfer listed once (its outgoing leg).
 SELECT t.id,
        t.wallet_id,
        t.kind,
@@ -115,14 +119,15 @@ SELECT t.id,
        coalesce(tr.rate::text, '')::text AS transfer_rate,
        t.recurring_rule_id,
        r.frequency                       AS rule_frequency,
-       r.end_date                        AS rule_end_date
+       r.end_date                        AS rule_end_date,
+       (t.prediction_key IS NOT NULL)::bool AS predicted
 FROM transactions t
 JOIN wallets w ON w.id = t.wallet_id
 LEFT JOIN transfers tr ON tr.id = t.transfer_id
 LEFT JOIN wallets cw ON cw.id = CASE WHEN t.kind = 'transfer_out' THEN tr.to_wallet_id ELSE tr.from_wallet_id END
 LEFT JOIN recurring_rules r ON r.id = t.recurring_rule_id
 WHERE t.household_id = @household_id
-  AND t.occurred_on > @today
+  AND (t.occurred_on > @today OR t.prediction_key IS NOT NULL)
   AND (CASE WHEN sqlc.narg(wallet_id)::uuid IS NULL
             THEN w.archived_at IS NULL AND t.kind <> 'transfer_in'
             ELSE t.wallet_id = sqlc.narg(wallet_id)::uuid END)
@@ -139,6 +144,7 @@ FROM transactions t
 WHERE t.household_id = @household_id
   AND t.wallet_id = @wallet_id
   AND t.occurred_on BETWEEN @from_date AND @to_date
+  AND t.prediction_key IS NULL
   AND (cardinality(@category_ids::uuid[]) = 0 OR t.category_id = ANY(@category_ids::uuid[]))
   AND (cardinality(@member_ids::uuid[]) = 0 OR t.created_by = ANY(@member_ids::uuid[]))
   AND (@note_query::text = '' OR strpos(lower(t.note), lower(@note_query::text)) > 0)

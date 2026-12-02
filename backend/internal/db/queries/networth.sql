@@ -24,15 +24,16 @@ SELECT v.wallet_id,
        (w.initial_balance_minor + coalesce((
            SELECT sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
            FROM transactions t
-           WHERE t.wallet_id = v.wallet_id AND t.occurred_on <= v.valued_on), 0))::bigint AS ledger_balance_minor
+           WHERE t.wallet_id = v.wallet_id AND t.occurred_on <= v.valued_on AND t.prediction_key IS NULL), 0))::bigint AS ledger_balance_minor
 FROM wallet_valuations v
 JOIN wallets w ON w.id = v.wallet_id
 WHERE v.household_id = @household_id AND v.valued_on <= @today
 ORDER BY v.wallet_id, v.valued_on;
 
 -- name: UpcomingLiabilityRows :many
--- Expenses and income dated after today on the given (liability) wallets, per wallet and
--- category. They are debt still to come, never spending.
+-- Expenses and income dated after today on the given (liability) wallets, and predicted
+-- instalments whatever their date, per wallet and category. They are debt still to come, never
+-- spending.
 SELECT t.wallet_id, t.category_id, t.kind,
        sum(t.amount_minor)::bigint AS amount_minor,
        count(*)::bigint AS row_count
@@ -40,7 +41,7 @@ FROM transactions t
 WHERE t.household_id = @household_id
   AND t.wallet_id = ANY(@wallet_ids::uuid[])
   AND t.kind IN ('expense', 'income')
-  AND t.occurred_on > @today
+  AND (t.occurred_on > @today OR t.prediction_key IS NOT NULL)
 GROUP BY t.wallet_id, t.category_id, t.kind;
 
 -- name: FiniteLiabilityRules :many

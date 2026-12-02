@@ -94,6 +94,7 @@ func transactionToProto(t ledger.Transaction) *v1.Transaction {
 		LabelIds:    idStrings(t.LabelIDs),
 		CreatedAt:   timestamppb.New(t.CreatedAt),
 		UpdatedAt:   timestamppb.New(t.UpdatedAt),
+		Predicted:   t.Predicted,
 	}
 	if t.CategoryID != nil {
 		out.CategoryId = t.CategoryID.String()

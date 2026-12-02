@@ -383,7 +383,11 @@ type Transaction struct {
 	// Set when the row is an occurrence of a recurring rule.
 	RecurringRuleId string `protobuf:"bytes,14,opt,name=recurring_rule_id,json=recurringRuleId,proto3" json:"recurring_rule_id,omitempty"`
 	// The rule's schedule, set with recurring_rule_id.
-	Recurrence    *Recurrence `protobuf:"bytes,15,opt,name=recurrence,proto3" json:"recurrence,omitempty"`
+	Recurrence *Recurrence `protobuf:"bytes,15,opt,name=recurrence,proto3" json:"recurrence,omitempty"`
+	// A predicted instalment of a card purchase, created when a statement showed an earlier one. It
+	// is upcoming debt whatever its date (never spending or in a balance) until a statement import
+	// matches it to the bank's line, which replaces it.
+	Predicted     bool `protobuf:"varint,16,opt,name=predicted,proto3" json:"predicted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -521,6 +525,13 @@ func (x *Transaction) GetRecurrence() *Recurrence {
 		return x.Recurrence
 	}
 	return nil
+}
+
+func (x *Transaction) GetPredicted() bool {
+	if x != nil {
+		return x.Predicted
+	}
+	return false
 }
 
 type Transfer struct {
@@ -1863,7 +1874,7 @@ const file_ledger_v1_transaction_proto_rawDesc = "" +
 	"walletName\x12!\n" +
 	"\famount_minor\x18\x04 \x01(\x03R\vamountMinor\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12\x12\n" +
-	"\x04rate\x18\x06 \x01(\tR\x04rate\"\xd6\x04\n" +
+	"\x04rate\x18\x06 \x01(\tR\x04rate\"\xf4\x04\n" +
 	"\vTransaction\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\twallet_id\x18\x02 \x01(\tR\bwalletId\x12.\n" +
@@ -1887,7 +1898,8 @@ const file_ledger_v1_transaction_proto_rawDesc = "" +
 	"\x11recurring_rule_id\x18\x0e \x01(\tR\x0frecurringRuleId\x125\n" +
 	"\n" +
 	"recurrence\x18\x0f \x01(\v2\x15.ledger.v1.RecurrenceR\n" +
-	"recurrence\"\x9c\x02\n" +
+	"recurrence\x12\x1c\n" +
+	"\tpredicted\x18\x10 \x01(\bR\tpredicted\"\x9c\x02\n" +
 	"\bTransfer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12$\n" +
 	"\x0efrom_wallet_id\x18\x02 \x01(\tR\ffromWalletId\x12 \n" +

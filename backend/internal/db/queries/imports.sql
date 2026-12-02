@@ -33,6 +33,7 @@ FROM transactions t
 LEFT JOIN import_refs r ON r.transaction_id = t.id
 WHERE t.household_id = @household_id AND t.wallet_id = @wallet_id
   AND t.occurred_on BETWEEN @from_date AND @to_date
+  AND t.prediction_key IS NULL
 GROUP BY t.id;
 
 -- name: CardDebitCandidates :many
@@ -49,6 +50,7 @@ LEFT JOIN import_refs r ON r.transaction_id = t.id
 WHERE t.household_id = @household_id AND t.wallet_id = ANY(@wallet_ids::uuid[])
   AND t.kind = 'expense'
   AND t.occurred_on BETWEEN @from_date AND @to_date
+  AND t.prediction_key IS NULL
 GROUP BY t.id;
 
 -- name: LockCardDebit :one
@@ -142,3 +144,23 @@ INSERT INTO transactions (id, household_id, wallet_id, kind, category_id, amount
 SELECT unnest(@ids::uuid[]), @household_id, @wallet_id, unnest(@kinds::text[])::transaction_kind,
        unnest(@category_ids::uuid[]), unnest(@amounts::bigint[]), unnest(@dates::date[]), unnest(@notes::text[]),
        @created_by;
+
+-- name: WalletPredictions :many
+-- Every predicted instalment of the given wallets, by purchase and instalment.
+SELECT t.id, t.wallet_id, t.occurred_on, t.amount_minor, t.note, t.category_id, t.prediction_key, t.prediction_no
+FROM transactions t
+WHERE t.household_id = @household_id
+  AND t.wallet_id = ANY(@wallet_ids::uuid[])
+  AND t.prediction_key IS NOT NULL
+ORDER BY t.wallet_id, t.prediction_key, t.prediction_no;
+
+-- name: InsertPrediction :exec
+INSERT INTO transactions (id, household_id, wallet_id, kind, category_id, amount_minor, occurred_on, note, created_by,
+                          prediction_key, prediction_no)
+VALUES (@id, @household_id, @wallet_id, 'expense', @category_id, @amount_minor, @occurred_on, @note, @created_by,
+        @prediction_key, @prediction_no);
+
+-- name: DeletePredictions :execrows
+-- Removes predicted instalments (never real rows).
+DELETE FROM transactions
+WHERE household_id = @household_id AND id = ANY(@ids::uuid[]) AND prediction_key IS NOT NULL;

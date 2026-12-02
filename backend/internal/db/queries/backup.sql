@@ -29,7 +29,7 @@ FROM transfers WHERE household_id = @household_id ORDER BY occurred_on, created_
 
 -- name: BackupTransactions :many
 SELECT id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, recurring_rule_id,
-       occurrence_date, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
+       occurrence_date, prediction_key, prediction_no, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
 FROM transactions WHERE household_id = @household_id ORDER BY occurred_on, created_at, id;
 
 -- name: BackupTransactionLabels :many
@@ -142,8 +142,8 @@ INSERT INTO recurring_rule_labels (rule_id, label_id) VALUES ($1, $2);
 
 -- name: RestoreTransactions :copyfrom
 INSERT INTO transactions (id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on,
-                          note, recurring_rule_id, occurrence_date, created_by, created_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);
+                          note, recurring_rule_id, occurrence_date, created_by, created_at, prediction_key, prediction_no)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);
 
 -- name: RestoreTransactionLabels :copyfrom
 INSERT INTO transaction_labels (transaction_id, label_id) VALUES ($1, $2);
@@ -192,6 +192,7 @@ LEFT JOIN transactions o ON o.transfer_id = t.transfer_id AND o.id <> t.id
 LEFT JOIN wallets ow ON ow.id = o.wallet_id
 WHERE t.household_id = @household_id
   AND t.occurred_on <= @today
+  AND t.prediction_key IS NULL
   AND (sqlc.narg(from_date)::date IS NULL OR t.occurred_on >= sqlc.narg(from_date)::date)
   AND (sqlc.narg(to_date)::date IS NULL OR t.occurred_on <= sqlc.narg(to_date)::date)
   AND (cardinality(@wallet_ids::uuid[]) = 0 OR t.wallet_id = ANY (@wallet_ids::uuid[]))
