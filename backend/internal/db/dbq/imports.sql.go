@@ -52,6 +52,7 @@ LEFT JOIN import_refs r ON r.transaction_id = t.id
 WHERE t.household_id = $1 AND t.wallet_id = ANY($2::uuid[])
   AND t.kind = 'expense'
   AND t.occurred_on BETWEEN $3 AND $4
+  AND t.prediction_key IS NULL
 GROUP BY t.id
 `
 
@@ -176,6 +177,25 @@ func (q *Queries) DeleteImportCategoryRule(ctx context.Context, arg DeleteImport
 	return result.RowsAffected(), nil
 }
 
+const deletePredictions = `-- name: DeletePredictions :execrows
+DELETE FROM transactions
+WHERE household_id = $1 AND id = ANY($2::uuid[]) AND prediction_key IS NOT NULL
+`
+
+type DeletePredictionsParams struct {
+	HouseholdID uuid.UUID
+	Ids         []uuid.UUID
+}
+
+// Removes predicted instalments (never real rows).
+func (q *Queries) DeletePredictions(ctx context.Context, arg DeletePredictionsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deletePredictions, arg.HouseholdID, arg.Ids)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const getImportBatch = `-- name: GetImportBatch :one
 SELECT id, wallet_id, file_name, rows FROM import_batches
 WHERE id = $1 AND household_id = $2 AND expires_at > now()
@@ -266,6 +286,7 @@ FROM transactions t
 LEFT JOIN import_refs r ON r.transaction_id = t.id
 WHERE t.household_id = $1 AND t.wallet_id = $2
   AND t.occurred_on BETWEEN $3 AND $4
+  AND t.prediction_key IS NULL
 GROUP BY t.id
 `
 
@@ -432,6 +453,42 @@ func (q *Queries) InsertImportedTransactions(ctx context.Context, arg InsertImpo
 		return 0, err
 	}
 	return result.RowsAffected(), nil
+}
+
+const insertPrediction = `-- name: InsertPrediction :exec
+INSERT INTO transactions (id, household_id, wallet_id, kind, category_id, amount_minor, occurred_on, note, created_by,
+                          prediction_key, prediction_no)
+VALUES ($1, $2, $3, 'expense', $4, $5, $6, $7, $8,
+        $9, $10)
+`
+
+type InsertPredictionParams struct {
+	ID            uuid.UUID
+	HouseholdID   uuid.UUID
+	WalletID      uuid.UUID
+	CategoryID    *uuid.UUID
+	AmountMinor   int64
+	OccurredOn    time.Time
+	Note          string
+	CreatedBy     *uuid.UUID
+	PredictionKey *string
+	PredictionNo  *int16
+}
+
+func (q *Queries) InsertPrediction(ctx context.Context, arg InsertPredictionParams) error {
+	_, err := q.db.Exec(ctx, insertPrediction,
+		arg.ID,
+		arg.HouseholdID,
+		arg.WalletID,
+		arg.CategoryID,
+		arg.AmountMinor,
+		arg.OccurredOn,
+		arg.Note,
+		arg.CreatedBy,
+		arg.PredictionKey,
+		arg.PredictionNo,
+	)
+	return err
 }
 
 const listImportCategoryRules = `-- name: ListImportCategoryRules :many
@@ -734,4 +791,59 @@ func (q *Queries) UpsertImportCategoryRule(ctx context.Context, arg UpsertImport
 		&i.PreviousRename,
 	)
 	return i, err
+}
+
+const walletPredictions = `-- name: WalletPredictions :many
+SELECT t.id, t.wallet_id, t.occurred_on, t.amount_minor, t.note, t.category_id, t.prediction_key, t.prediction_no
+FROM transactions t
+WHERE t.household_id = $1
+  AND t.wallet_id = ANY($2::uuid[])
+  AND t.prediction_key IS NOT NULL
+ORDER BY t.wallet_id, t.prediction_key, t.prediction_no
+`
+
+type WalletPredictionsParams struct {
+	HouseholdID uuid.UUID
+	WalletIds   []uuid.UUID
+}
+
+type WalletPredictionsRow struct {
+	ID            uuid.UUID
+	WalletID      uuid.UUID
+	OccurredOn    time.Time
+	AmountMinor   int64
+	Note          string
+	CategoryID    *uuid.UUID
+	PredictionKey *string
+	PredictionNo  *int16
+}
+
+// Every predicted instalment of the given wallets, by purchase and instalment.
+func (q *Queries) WalletPredictions(ctx context.Context, arg WalletPredictionsParams) ([]WalletPredictionsRow, error) {
+	rows, err := q.db.Query(ctx, walletPredictions, arg.HouseholdID, arg.WalletIds)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []WalletPredictionsRow{}
+	for rows.Next() {
+		var i WalletPredictionsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.WalletID,
+			&i.OccurredOn,
+			&i.AmountMinor,
+			&i.Note,
+			&i.CategoryID,
+			&i.PredictionKey,
+			&i.PredictionNo,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

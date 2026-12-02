@@ -1,5 +1,13 @@
 # @ledger-01/backend
 
+## 1.4.0
+
+### Minor Changes
+
+- [#61](https://github.com/franco-roura/ledger-01/pull/61) [`8a19f7d`](https://github.com/franco-roura/ledger-01/commit/8a19f7d54222f7077d7e2c53658f16097fd5a0a7) Thanks [@franco-roura](https://github.com/franco-roura)! - Repeating budgets can roll over. "Carry leftover" adds unspent money to the next period's limit, and "Carry overspend" takes going over out of it; the carry chains from the period rollover was turned on. Budget cards, the budget page and the MCP `budget_status` tool show the base amount, what carried over and the period's effective limit.
+
+- [`2337db2`](https://github.com/franco-roura/ledger-01/commit/2337db262dee2401e62a2ca5597ff4bc4141fffe) Thanks [@franco-roura](https://github.com/franco-roura)! - Wallets have a type: cash, bank account, investment or property (assets), or credit card or loan (liabilities). Existing wallets become bank accounts. Investment and property wallets take dated valuations, which set their value without counting as income or spending. A new Net worth page shows assets, what cards and loans owe, net worth over time and the installments still to come on cards and loans, by category; the dashboard links to it. Upcoming installments include the occurrences of ending recurring rules not created yet, and still never count as spending. MCP: `list_wallets` reports each wallet's type and value, and a new `net_worth` tool. Backups now carry wallet types and valuations (version 3; older backups still restore).
+
 ## 1.3.0
 
 ### Minor Changes

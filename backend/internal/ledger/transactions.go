@@ -49,6 +49,8 @@ type Transaction struct {
 	// Set when the row is an occurrence of a recurring rule, with the rule's schedule.
 	RecurringRuleID *uuid.UUID
 	Recurrence      *Recurrence
+	// A predicted instalment of a card purchase: upcoming debt until an import matches it.
+	Predicted bool
 }
 
 // Filter selects transactions of one wallet in a date range. Zero values mean "no filter".
@@ -241,6 +243,7 @@ func listedTransaction(r dbq.ListTransactionsRow) Transaction {
 		ID: r.ID, WalletID: r.WalletID, Kind: r.Kind, CategoryID: r.CategoryID, Amount: r.AmountMinor,
 		Currency: strings.TrimSpace(r.Currency), OccurredOn: r.OccurredOn, Note: r.Note, LabelIDs: r.LabelIds,
 		CreatedBy: r.CreatedBy, CreatedAt: r.CreatedAt, UpdatedAt: r.UpdatedAt, RecurringRuleID: r.RecurringRuleID,
+		Predicted: r.Predicted,
 	}
 	if r.TransferID != nil && r.CounterpartWalletID != nil {
 		t.Counterpart = &Counterpart{

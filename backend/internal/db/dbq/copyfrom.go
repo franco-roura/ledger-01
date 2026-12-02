@@ -245,6 +245,8 @@ func (r iteratorForRestoreTransactions) Values() ([]interface{}, error) {
 		r.rows[0].OccurrenceDate,
 		r.rows[0].CreatedBy,
 		r.rows[0].CreatedAt,
+		r.rows[0].PredictionKey,
+		r.rows[0].PredictionNo,
 	}, nil
 }
 
@@ -253,5 +255,5 @@ func (r iteratorForRestoreTransactions) Err() error {
 }
 
 func (q *Queries) RestoreTransactions(ctx context.Context, arg []RestoreTransactionsParams) (int64, error) {
-	return q.db.CopyFrom(ctx, []string{"transactions"}, []string{"id", "household_id", "wallet_id", "kind", "category_id", "transfer_id", "amount_minor", "occurred_on", "note", "recurring_rule_id", "occurrence_date", "created_by", "created_at"}, &iteratorForRestoreTransactions{rows: arg})
+	return q.db.CopyFrom(ctx, []string{"transactions"}, []string{"id", "household_id", "wallet_id", "kind", "category_id", "transfer_id", "amount_minor", "occurred_on", "note", "recurring_rule_id", "occurrence_date", "created_by", "created_at", "prediction_key", "prediction_no"}, &iteratorForRestoreTransactions{rows: arg})
 }

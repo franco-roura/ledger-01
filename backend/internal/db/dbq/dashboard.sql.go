@@ -35,6 +35,7 @@ WHERE t.household_id = $1
   AND t.wallet_id = ANY($3::uuid[])
   AND t.occurred_on BETWEEN $4 AND $5
   AND t.occurred_on <= $6
+  AND t.prediction_key IS NULL
 ORDER BY t.occurred_on DESC, t.created_at DESC
 `
 
@@ -111,6 +112,7 @@ WHERE t.household_id = $1
   AND t.wallet_id = ANY($2::uuid[])
   AND t.occurred_on BETWEEN $3 AND $4
   AND t.occurred_on <= $5
+  AND t.prediction_key IS NULL
 ORDER BY t.occurred_on
 `
 
@@ -169,10 +171,11 @@ func (q *Queries) ReportTransactions(ctx context.Context, arg ReportTransactions
 const reportWallets = `-- name: ReportWallets :many
 SELECT w.id,
        w.currency,
+       w.type,
        (w.initial_balance_minor + coalesce((
            SELECT sum(CASE WHEN t.kind IN ('income', 'transfer_in') THEN t.amount_minor ELSE -t.amount_minor END)
            FROM transactions t
-           WHERE t.wallet_id = w.id AND t.occurred_on < $1 AND t.occurred_on <= $2), 0))::bigint AS opening_minor
+           WHERE t.wallet_id = w.id AND t.occurred_on < $1 AND t.occurred_on <= $2 AND t.prediction_key IS NULL), 0))::bigint AS opening_minor
 FROM wallets w
 WHERE w.household_id = $3
   AND w.archived_at IS NULL
@@ -190,6 +193,7 @@ type ReportWalletsParams struct {
 type ReportWalletsRow struct {
 	ID           uuid.UUID
 	Currency     string
+	Type         WalletType
 	OpeningMinor int64
 }
 
@@ -209,7 +213,12 @@ func (q *Queries) ReportWallets(ctx context.Context, arg ReportWalletsParams) ([
 	items := []ReportWalletsRow{}
 	for rows.Next() {
 		var i ReportWalletsRow
-		if err := rows.Scan(&i.ID, &i.Currency, &i.OpeningMinor); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Currency,
+			&i.Type,
+			&i.OpeningMinor,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

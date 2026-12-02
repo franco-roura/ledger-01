@@ -1331,7 +1331,10 @@ type PreviewImportResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Rows  []*ImportRow           `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
 	// Data rows in the file.
-	Total         int32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	Total int32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// A card statement's predicted instalments that are due on it (dated up to 10 days after the
+	// statement), soonest first. The review asks which row each one was.
+	Predictions   []*ImportPrediction `protobuf:"bytes,3,rep,name=predictions,proto3" json:"predictions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1380,6 +1383,181 @@ func (x *PreviewImportResponse) GetTotal() int32 {
 	return 0
 }
 
+func (x *PreviewImportResponse) GetPredictions() []*ImportPrediction {
+	if x != nil {
+		return x.Predictions
+	}
+	return nil
+}
+
+// A predicted instalment due on the statement being imported.
+type ImportPrediction struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The predicted transaction.
+	Id          string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	WalletId    string `protobuf:"bytes,2,opt,name=wallet_id,json=walletId,proto3" json:"wallet_id,omitempty"`
+	OccurredOn  string `protobuf:"bytes,3,opt,name=occurred_on,json=occurredOn,proto3" json:"occurred_on,omitempty"`
+	AmountMinor int64  `protobuf:"varint,4,opt,name=amount_minor,json=amountMinor,proto3" json:"amount_minor,omitempty"`
+	Note        string `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	CategoryId  string `protobuf:"bytes,6,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	// How many predictions of the same purchase come after this one.
+	LaterCount int32 `protobuf:"varint,7,opt,name=later_count,json=laterCount,proto3" json:"later_count,omitempty"`
+	// Index of the row it most likely is (same purchase and instalment number), or -1.
+	SuggestedRow  int32 `protobuf:"varint,8,opt,name=suggested_row,json=suggestedRow,proto3" json:"suggested_row,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportPrediction) Reset() {
+	*x = ImportPrediction{}
+	mi := &file_ledger_v1_import_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportPrediction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportPrediction) ProtoMessage() {}
+
+func (x *ImportPrediction) ProtoReflect() protoreflect.Message {
+	mi := &file_ledger_v1_import_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportPrediction.ProtoReflect.Descriptor instead.
+func (*ImportPrediction) Descriptor() ([]byte, []int) {
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ImportPrediction) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ImportPrediction) GetWalletId() string {
+	if x != nil {
+		return x.WalletId
+	}
+	return ""
+}
+
+func (x *ImportPrediction) GetOccurredOn() string {
+	if x != nil {
+		return x.OccurredOn
+	}
+	return ""
+}
+
+func (x *ImportPrediction) GetAmountMinor() int64 {
+	if x != nil {
+		return x.AmountMinor
+	}
+	return 0
+}
+
+func (x *ImportPrediction) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *ImportPrediction) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
+func (x *ImportPrediction) GetLaterCount() int32 {
+	if x != nil {
+		return x.LaterCount
+	}
+	return 0
+}
+
+func (x *ImportPrediction) GetSuggestedRow() int32 {
+	if x != nil {
+		return x.SuggestedRow
+	}
+	return 0
+}
+
+// What the review decided for a due prediction. Predictions left out stay as they are.
+type PredictionChoice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Index of the imported row it was (that row replaces it), or -1 for none.
+	Row int32 `protobuf:"varint,2,opt,name=row,proto3" json:"row,omitempty"`
+	// With row -1: remove it and the purchase's later predictions (paid off early or refunded).
+	// Otherwise it stays as upcoming debt.
+	Remove        bool `protobuf:"varint,3,opt,name=remove,proto3" json:"remove,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PredictionChoice) Reset() {
+	*x = PredictionChoice{}
+	mi := &file_ledger_v1_import_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PredictionChoice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PredictionChoice) ProtoMessage() {}
+
+func (x *PredictionChoice) ProtoReflect() protoreflect.Message {
+	mi := &file_ledger_v1_import_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PredictionChoice.ProtoReflect.Descriptor instead.
+func (*PredictionChoice) Descriptor() ([]byte, []int) {
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *PredictionChoice) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PredictionChoice) GetRow() int32 {
+	if x != nil {
+		return x.Row
+	}
+	return 0
+}
+
+func (x *PredictionChoice) GetRemove() bool {
+	if x != nil {
+		return x.Remove
+	}
+	return false
+}
+
 type ImportChoice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Index int32                  `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
@@ -1394,7 +1572,7 @@ type ImportChoice struct {
 
 func (x *ImportChoice) Reset() {
 	*x = ImportChoice{}
-	mi := &file_ledger_v1_import_proto_msgTypes[12]
+	mi := &file_ledger_v1_import_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1406,7 +1584,7 @@ func (x *ImportChoice) String() string {
 func (*ImportChoice) ProtoMessage() {}
 
 func (x *ImportChoice) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[12]
+	mi := &file_ledger_v1_import_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1419,7 +1597,7 @@ func (x *ImportChoice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportChoice.ProtoReflect.Descriptor instead.
 func (*ImportChoice) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{12}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ImportChoice) GetIndex() int32 {
@@ -1450,14 +1628,17 @@ type CommitImportRequest struct {
 	Mapping *ImportMapping  `protobuf:"bytes,2,opt,name=mapping,proto3" json:"mapping,omitempty"`
 	Rows    []*ImportChoice `protobuf:"bytes,3,rep,name=rows,proto3" json:"rows,omitempty"`
 	// Remember the mapping for this wallet's next import.
-	SaveMapping   bool `protobuf:"varint,4,opt,name=save_mapping,json=saveMapping,proto3" json:"save_mapping,omitempty"`
+	SaveMapping bool `protobuf:"varint,4,opt,name=save_mapping,json=saveMapping,proto3" json:"save_mapping,omitempty"`
+	// For a card statement: the review's choices for its due predictions. Importing a statement
+	// also predicts the instalments still to come of each instalment row ("2/6") it imports.
+	Predictions   []*PredictionChoice `protobuf:"bytes,5,rep,name=predictions,proto3" json:"predictions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CommitImportRequest) Reset() {
 	*x = CommitImportRequest{}
-	mi := &file_ledger_v1_import_proto_msgTypes[13]
+	mi := &file_ledger_v1_import_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1469,7 +1650,7 @@ func (x *CommitImportRequest) String() string {
 func (*CommitImportRequest) ProtoMessage() {}
 
 func (x *CommitImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[13]
+	mi := &file_ledger_v1_import_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1482,7 +1663,7 @@ func (x *CommitImportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitImportRequest.ProtoReflect.Descriptor instead.
 func (*CommitImportRequest) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{13}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CommitImportRequest) GetBatchId() string {
@@ -1513,6 +1694,13 @@ func (x *CommitImportRequest) GetSaveMapping() bool {
 	return false
 }
 
+func (x *CommitImportRequest) GetPredictions() []*PredictionChoice {
+	if x != nil {
+		return x.Predictions
+	}
+	return nil
+}
+
 type CommitImportResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ImportedCount int64                  `protobuf:"varint,1,opt,name=imported_count,json=importedCount,proto3" json:"imported_count,omitempty"`
@@ -1522,7 +1710,7 @@ type CommitImportResponse struct {
 
 func (x *CommitImportResponse) Reset() {
 	*x = CommitImportResponse{}
-	mi := &file_ledger_v1_import_proto_msgTypes[14]
+	mi := &file_ledger_v1_import_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1534,7 +1722,7 @@ func (x *CommitImportResponse) String() string {
 func (*CommitImportResponse) ProtoMessage() {}
 
 func (x *CommitImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[14]
+	mi := &file_ledger_v1_import_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1547,7 +1735,7 @@ func (x *CommitImportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitImportResponse.ProtoReflect.Descriptor instead.
 func (*CommitImportResponse) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{14}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CommitImportResponse) GetImportedCount() int64 {
@@ -1565,7 +1753,7 @@ type ListCategoryRulesRequest struct {
 
 func (x *ListCategoryRulesRequest) Reset() {
 	*x = ListCategoryRulesRequest{}
-	mi := &file_ledger_v1_import_proto_msgTypes[15]
+	mi := &file_ledger_v1_import_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1577,7 +1765,7 @@ func (x *ListCategoryRulesRequest) String() string {
 func (*ListCategoryRulesRequest) ProtoMessage() {}
 
 func (x *ListCategoryRulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[15]
+	mi := &file_ledger_v1_import_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1590,7 +1778,7 @@ func (x *ListCategoryRulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCategoryRulesRequest.ProtoReflect.Descriptor instead.
 func (*ListCategoryRulesRequest) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{15}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{17}
 }
 
 type ListCategoryRulesResponse struct {
@@ -1602,7 +1790,7 @@ type ListCategoryRulesResponse struct {
 
 func (x *ListCategoryRulesResponse) Reset() {
 	*x = ListCategoryRulesResponse{}
-	mi := &file_ledger_v1_import_proto_msgTypes[16]
+	mi := &file_ledger_v1_import_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1614,7 +1802,7 @@ func (x *ListCategoryRulesResponse) String() string {
 func (*ListCategoryRulesResponse) ProtoMessage() {}
 
 func (x *ListCategoryRulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[16]
+	mi := &file_ledger_v1_import_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1627,7 +1815,7 @@ func (x *ListCategoryRulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCategoryRulesResponse.ProtoReflect.Descriptor instead.
 func (*ListCategoryRulesResponse) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{16}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListCategoryRulesResponse) GetRules() []*CategoryRule {
@@ -1648,7 +1836,7 @@ type CreateCategoryRuleRequest struct {
 
 func (x *CreateCategoryRuleRequest) Reset() {
 	*x = CreateCategoryRuleRequest{}
-	mi := &file_ledger_v1_import_proto_msgTypes[17]
+	mi := &file_ledger_v1_import_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1660,7 +1848,7 @@ func (x *CreateCategoryRuleRequest) String() string {
 func (*CreateCategoryRuleRequest) ProtoMessage() {}
 
 func (x *CreateCategoryRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[17]
+	mi := &file_ledger_v1_import_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1673,7 +1861,7 @@ func (x *CreateCategoryRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCategoryRuleRequest.ProtoReflect.Descriptor instead.
 func (*CreateCategoryRuleRequest) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{17}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CreateCategoryRuleRequest) GetPattern() string {
@@ -1712,7 +1900,7 @@ type CreateCategoryRuleResponse struct {
 
 func (x *CreateCategoryRuleResponse) Reset() {
 	*x = CreateCategoryRuleResponse{}
-	mi := &file_ledger_v1_import_proto_msgTypes[18]
+	mi := &file_ledger_v1_import_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1724,7 +1912,7 @@ func (x *CreateCategoryRuleResponse) String() string {
 func (*CreateCategoryRuleResponse) ProtoMessage() {}
 
 func (x *CreateCategoryRuleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[18]
+	mi := &file_ledger_v1_import_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1737,7 +1925,7 @@ func (x *CreateCategoryRuleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCategoryRuleResponse.ProtoReflect.Descriptor instead.
 func (*CreateCategoryRuleResponse) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{18}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CreateCategoryRuleResponse) GetRule() *CategoryRule {
@@ -1773,7 +1961,7 @@ type UpdateCategoryRuleRequest struct {
 
 func (x *UpdateCategoryRuleRequest) Reset() {
 	*x = UpdateCategoryRuleRequest{}
-	mi := &file_ledger_v1_import_proto_msgTypes[19]
+	mi := &file_ledger_v1_import_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1785,7 +1973,7 @@ func (x *UpdateCategoryRuleRequest) String() string {
 func (*UpdateCategoryRuleRequest) ProtoMessage() {}
 
 func (x *UpdateCategoryRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[19]
+	mi := &file_ledger_v1_import_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1798,7 +1986,7 @@ func (x *UpdateCategoryRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCategoryRuleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateCategoryRuleRequest) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{19}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *UpdateCategoryRuleRequest) GetId() string {
@@ -1840,7 +2028,7 @@ type UpdateCategoryRuleResponse struct {
 
 func (x *UpdateCategoryRuleResponse) Reset() {
 	*x = UpdateCategoryRuleResponse{}
-	mi := &file_ledger_v1_import_proto_msgTypes[20]
+	mi := &file_ledger_v1_import_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1852,7 +2040,7 @@ func (x *UpdateCategoryRuleResponse) String() string {
 func (*UpdateCategoryRuleResponse) ProtoMessage() {}
 
 func (x *UpdateCategoryRuleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[20]
+	mi := &file_ledger_v1_import_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1865,7 +2053,7 @@ func (x *UpdateCategoryRuleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCategoryRuleResponse.ProtoReflect.Descriptor instead.
 func (*UpdateCategoryRuleResponse) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{20}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *UpdateCategoryRuleResponse) GetRule() *CategoryRule {
@@ -1893,7 +2081,7 @@ type RenameRuleTransactionsRequest struct {
 
 func (x *RenameRuleTransactionsRequest) Reset() {
 	*x = RenameRuleTransactionsRequest{}
-	mi := &file_ledger_v1_import_proto_msgTypes[21]
+	mi := &file_ledger_v1_import_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1905,7 +2093,7 @@ func (x *RenameRuleTransactionsRequest) String() string {
 func (*RenameRuleTransactionsRequest) ProtoMessage() {}
 
 func (x *RenameRuleTransactionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[21]
+	mi := &file_ledger_v1_import_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1918,7 +2106,7 @@ func (x *RenameRuleTransactionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameRuleTransactionsRequest.ProtoReflect.Descriptor instead.
 func (*RenameRuleTransactionsRequest) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{21}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RenameRuleTransactionsRequest) GetRuleId() string {
@@ -1944,7 +2132,7 @@ type RenameRuleTransactionsResponse struct {
 
 func (x *RenameRuleTransactionsResponse) Reset() {
 	*x = RenameRuleTransactionsResponse{}
-	mi := &file_ledger_v1_import_proto_msgTypes[22]
+	mi := &file_ledger_v1_import_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1956,7 +2144,7 @@ func (x *RenameRuleTransactionsResponse) String() string {
 func (*RenameRuleTransactionsResponse) ProtoMessage() {}
 
 func (x *RenameRuleTransactionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[22]
+	mi := &file_ledger_v1_import_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1969,7 +2157,7 @@ func (x *RenameRuleTransactionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameRuleTransactionsResponse.ProtoReflect.Descriptor instead.
 func (*RenameRuleTransactionsResponse) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{22}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RenameRuleTransactionsResponse) GetRenamedCount() int64 {
@@ -1988,7 +2176,7 @@ type DeleteCategoryRuleRequest struct {
 
 func (x *DeleteCategoryRuleRequest) Reset() {
 	*x = DeleteCategoryRuleRequest{}
-	mi := &file_ledger_v1_import_proto_msgTypes[23]
+	mi := &file_ledger_v1_import_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2000,7 +2188,7 @@ func (x *DeleteCategoryRuleRequest) String() string {
 func (*DeleteCategoryRuleRequest) ProtoMessage() {}
 
 func (x *DeleteCategoryRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[23]
+	mi := &file_ledger_v1_import_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2013,7 +2201,7 @@ func (x *DeleteCategoryRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCategoryRuleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCategoryRuleRequest) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{23}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DeleteCategoryRuleRequest) GetId() string {
@@ -2031,7 +2219,7 @@ type DeleteCategoryRuleResponse struct {
 
 func (x *DeleteCategoryRuleResponse) Reset() {
 	*x = DeleteCategoryRuleResponse{}
-	mi := &file_ledger_v1_import_proto_msgTypes[24]
+	mi := &file_ledger_v1_import_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2043,7 +2231,7 @@ func (x *DeleteCategoryRuleResponse) String() string {
 func (*DeleteCategoryRuleResponse) ProtoMessage() {}
 
 func (x *DeleteCategoryRuleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ledger_v1_import_proto_msgTypes[24]
+	mi := &file_ledger_v1_import_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2056,7 +2244,7 @@ func (x *DeleteCategoryRuleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCategoryRuleResponse.ProtoReflect.Descriptor instead.
 func (*DeleteCategoryRuleResponse) Descriptor() ([]byte, []int) {
-	return file_ledger_v1_import_proto_rawDescGZIP(), []int{24}
+	return file_ledger_v1_import_proto_rawDescGZIP(), []int{26}
 }
 
 var File_ledger_v1_import_proto protoreflect.FileDescriptor
@@ -2191,21 +2379,39 @@ const file_ledger_v1_import_proto_rawDesc = "" +
 	"\x14PreviewImportRequest\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x122\n" +
 	"\amapping\x18\x02 \x01(\v2\x18.ledger.v1.ImportMappingR\amapping\x12\x14\n" +
-	"\x05limit\x18\x03 \x01(\x05R\x05limit\"W\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\"\x96\x01\n" +
 	"\x15PreviewImportResponse\x12(\n" +
 	"\x04rows\x18\x01 \x03(\v2\x14.ledger.v1.ImportRowR\x04rows\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"g\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\x12=\n" +
+	"\vpredictions\x18\x03 \x03(\v2\x1b.ledger.v1.ImportPredictionR\vpredictions\"\xfe\x01\n" +
+	"\x10ImportPrediction\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
+	"\twallet_id\x18\x02 \x01(\tR\bwalletId\x12\x1f\n" +
+	"\voccurred_on\x18\x03 \x01(\tR\n" +
+	"occurredOn\x12!\n" +
+	"\famount_minor\x18\x04 \x01(\x03R\vamountMinor\x12\x12\n" +
+	"\x04note\x18\x05 \x01(\tR\x04note\x12\x1f\n" +
+	"\vcategory_id\x18\x06 \x01(\tR\n" +
+	"categoryId\x12\x1f\n" +
+	"\vlater_count\x18\a \x01(\x05R\n" +
+	"laterCount\x12#\n" +
+	"\rsuggested_row\x18\b \x01(\x05R\fsuggestedRow\"L\n" +
+	"\x10PredictionChoice\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
+	"\x03row\x18\x02 \x01(\x05R\x03row\x12\x16\n" +
+	"\x06remove\x18\x03 \x01(\bR\x06remove\"g\n" +
 	"\fImportChoice\x12\x14\n" +
 	"\x05index\x18\x01 \x01(\x05R\x05index\x12\x1f\n" +
 	"\vcategory_id\x18\x02 \x01(\tR\n" +
 	"categoryId\x12\x17\n" +
 	"\x04note\x18\x03 \x01(\tH\x00R\x04note\x88\x01\x01B\a\n" +
-	"\x05_note\"\xb4\x01\n" +
+	"\x05_note\"\xf3\x01\n" +
 	"\x13CommitImportRequest\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x122\n" +
 	"\amapping\x18\x02 \x01(\v2\x18.ledger.v1.ImportMappingR\amapping\x12+\n" +
 	"\x04rows\x18\x03 \x03(\v2\x17.ledger.v1.ImportChoiceR\x04rows\x12!\n" +
-	"\fsave_mapping\x18\x04 \x01(\bR\vsaveMapping\"=\n" +
+	"\fsave_mapping\x18\x04 \x01(\bR\vsaveMapping\x12=\n" +
+	"\vpredictions\x18\x05 \x03(\v2\x1b.ledger.v1.PredictionChoiceR\vpredictions\"=\n" +
 	"\x14CommitImportResponse\x12%\n" +
 	"\x0eimported_count\x18\x01 \x01(\x03R\rimportedCount\"\x1a\n" +
 	"\x18ListCategoryRulesRequest\"J\n" +
@@ -2277,7 +2483,7 @@ func file_ledger_v1_import_proto_rawDescGZIP() []byte {
 }
 
 var file_ledger_v1_import_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_ledger_v1_import_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_ledger_v1_import_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_ledger_v1_import_proto_goTypes = []any{
 	(ImportSign)(0),                        // 0: ledger.v1.ImportSign
 	(DecimalSeparator)(0),                  // 1: ledger.v1.DecimalSeparator
@@ -2294,28 +2500,30 @@ var file_ledger_v1_import_proto_goTypes = []any{
 	(*UploadImportFileResponse)(nil),       // 12: ledger.v1.UploadImportFileResponse
 	(*PreviewImportRequest)(nil),           // 13: ledger.v1.PreviewImportRequest
 	(*PreviewImportResponse)(nil),          // 14: ledger.v1.PreviewImportResponse
-	(*ImportChoice)(nil),                   // 15: ledger.v1.ImportChoice
-	(*CommitImportRequest)(nil),            // 16: ledger.v1.CommitImportRequest
-	(*CommitImportResponse)(nil),           // 17: ledger.v1.CommitImportResponse
-	(*ListCategoryRulesRequest)(nil),       // 18: ledger.v1.ListCategoryRulesRequest
-	(*ListCategoryRulesResponse)(nil),      // 19: ledger.v1.ListCategoryRulesResponse
-	(*CreateCategoryRuleRequest)(nil),      // 20: ledger.v1.CreateCategoryRuleRequest
-	(*CreateCategoryRuleResponse)(nil),     // 21: ledger.v1.CreateCategoryRuleResponse
-	(*UpdateCategoryRuleRequest)(nil),      // 22: ledger.v1.UpdateCategoryRuleRequest
-	(*UpdateCategoryRuleResponse)(nil),     // 23: ledger.v1.UpdateCategoryRuleResponse
-	(*RenameRuleTransactionsRequest)(nil),  // 24: ledger.v1.RenameRuleTransactionsRequest
-	(*RenameRuleTransactionsResponse)(nil), // 25: ledger.v1.RenameRuleTransactionsResponse
-	(*DeleteCategoryRuleRequest)(nil),      // 26: ledger.v1.DeleteCategoryRuleRequest
-	(*DeleteCategoryRuleResponse)(nil),     // 27: ledger.v1.DeleteCategoryRuleResponse
-	nil,                                    // 28: ledger.v1.ImportMapping.CardWalletIdsEntry
-	(TransactionKind)(0),                   // 29: ledger.v1.TransactionKind
+	(*ImportPrediction)(nil),               // 15: ledger.v1.ImportPrediction
+	(*PredictionChoice)(nil),               // 16: ledger.v1.PredictionChoice
+	(*ImportChoice)(nil),                   // 17: ledger.v1.ImportChoice
+	(*CommitImportRequest)(nil),            // 18: ledger.v1.CommitImportRequest
+	(*CommitImportResponse)(nil),           // 19: ledger.v1.CommitImportResponse
+	(*ListCategoryRulesRequest)(nil),       // 20: ledger.v1.ListCategoryRulesRequest
+	(*ListCategoryRulesResponse)(nil),      // 21: ledger.v1.ListCategoryRulesResponse
+	(*CreateCategoryRuleRequest)(nil),      // 22: ledger.v1.CreateCategoryRuleRequest
+	(*CreateCategoryRuleResponse)(nil),     // 23: ledger.v1.CreateCategoryRuleResponse
+	(*UpdateCategoryRuleRequest)(nil),      // 24: ledger.v1.UpdateCategoryRuleRequest
+	(*UpdateCategoryRuleResponse)(nil),     // 25: ledger.v1.UpdateCategoryRuleResponse
+	(*RenameRuleTransactionsRequest)(nil),  // 26: ledger.v1.RenameRuleTransactionsRequest
+	(*RenameRuleTransactionsResponse)(nil), // 27: ledger.v1.RenameRuleTransactionsResponse
+	(*DeleteCategoryRuleRequest)(nil),      // 28: ledger.v1.DeleteCategoryRuleRequest
+	(*DeleteCategoryRuleResponse)(nil),     // 29: ledger.v1.DeleteCategoryRuleResponse
+	nil,                                    // 30: ledger.v1.ImportMapping.CardWalletIdsEntry
+	(TransactionKind)(0),                   // 31: ledger.v1.TransactionKind
 }
 var file_ledger_v1_import_proto_depIdxs = []int32{
 	0,  // 0: ledger.v1.ImportMapping.sign:type_name -> ledger.v1.ImportSign
 	1,  // 1: ledger.v1.ImportMapping.decimal_separator:type_name -> ledger.v1.DecimalSeparator
-	28, // 2: ledger.v1.ImportMapping.card_wallet_ids:type_name -> ledger.v1.ImportMapping.CardWalletIdsEntry
+	30, // 2: ledger.v1.ImportMapping.card_wallet_ids:type_name -> ledger.v1.ImportMapping.CardWalletIdsEntry
 	5,  // 3: ledger.v1.ImportStatement.currencies:type_name -> ledger.v1.ImportStatementCurrency
-	29, // 4: ledger.v1.ImportRow.kind:type_name -> ledger.v1.TransactionKind
+	31, // 4: ledger.v1.ImportRow.kind:type_name -> ledger.v1.TransactionKind
 	2,  // 5: ledger.v1.ImportRow.duplicate_reason:type_name -> ledger.v1.ImportDuplicate
 	6,  // 6: ledger.v1.ImportRow.payments:type_name -> ledger.v1.ImportCardDebit
 	8,  // 7: ledger.v1.UploadImportFileResponse.sample:type_name -> ledger.v1.ImportCells
@@ -2324,32 +2532,34 @@ var file_ledger_v1_import_proto_depIdxs = []int32{
 	4,  // 10: ledger.v1.UploadImportFileResponse.statement:type_name -> ledger.v1.ImportStatement
 	3,  // 11: ledger.v1.PreviewImportRequest.mapping:type_name -> ledger.v1.ImportMapping
 	9,  // 12: ledger.v1.PreviewImportResponse.rows:type_name -> ledger.v1.ImportRow
-	3,  // 13: ledger.v1.CommitImportRequest.mapping:type_name -> ledger.v1.ImportMapping
-	15, // 14: ledger.v1.CommitImportRequest.rows:type_name -> ledger.v1.ImportChoice
-	10, // 15: ledger.v1.ListCategoryRulesResponse.rules:type_name -> ledger.v1.CategoryRule
-	10, // 16: ledger.v1.CreateCategoryRuleResponse.rule:type_name -> ledger.v1.CategoryRule
-	10, // 17: ledger.v1.UpdateCategoryRuleResponse.rule:type_name -> ledger.v1.CategoryRule
-	11, // 18: ledger.v1.ImportService.UploadImportFile:input_type -> ledger.v1.UploadImportFileRequest
-	13, // 19: ledger.v1.ImportService.PreviewImport:input_type -> ledger.v1.PreviewImportRequest
-	16, // 20: ledger.v1.ImportService.CommitImport:input_type -> ledger.v1.CommitImportRequest
-	18, // 21: ledger.v1.ImportService.ListCategoryRules:input_type -> ledger.v1.ListCategoryRulesRequest
-	20, // 22: ledger.v1.ImportService.CreateCategoryRule:input_type -> ledger.v1.CreateCategoryRuleRequest
-	22, // 23: ledger.v1.ImportService.UpdateCategoryRule:input_type -> ledger.v1.UpdateCategoryRuleRequest
-	26, // 24: ledger.v1.ImportService.DeleteCategoryRule:input_type -> ledger.v1.DeleteCategoryRuleRequest
-	24, // 25: ledger.v1.ImportService.RenameRuleTransactions:input_type -> ledger.v1.RenameRuleTransactionsRequest
-	12, // 26: ledger.v1.ImportService.UploadImportFile:output_type -> ledger.v1.UploadImportFileResponse
-	14, // 27: ledger.v1.ImportService.PreviewImport:output_type -> ledger.v1.PreviewImportResponse
-	17, // 28: ledger.v1.ImportService.CommitImport:output_type -> ledger.v1.CommitImportResponse
-	19, // 29: ledger.v1.ImportService.ListCategoryRules:output_type -> ledger.v1.ListCategoryRulesResponse
-	21, // 30: ledger.v1.ImportService.CreateCategoryRule:output_type -> ledger.v1.CreateCategoryRuleResponse
-	23, // 31: ledger.v1.ImportService.UpdateCategoryRule:output_type -> ledger.v1.UpdateCategoryRuleResponse
-	27, // 32: ledger.v1.ImportService.DeleteCategoryRule:output_type -> ledger.v1.DeleteCategoryRuleResponse
-	25, // 33: ledger.v1.ImportService.RenameRuleTransactions:output_type -> ledger.v1.RenameRuleTransactionsResponse
-	26, // [26:34] is the sub-list for method output_type
-	18, // [18:26] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	15, // 13: ledger.v1.PreviewImportResponse.predictions:type_name -> ledger.v1.ImportPrediction
+	3,  // 14: ledger.v1.CommitImportRequest.mapping:type_name -> ledger.v1.ImportMapping
+	17, // 15: ledger.v1.CommitImportRequest.rows:type_name -> ledger.v1.ImportChoice
+	16, // 16: ledger.v1.CommitImportRequest.predictions:type_name -> ledger.v1.PredictionChoice
+	10, // 17: ledger.v1.ListCategoryRulesResponse.rules:type_name -> ledger.v1.CategoryRule
+	10, // 18: ledger.v1.CreateCategoryRuleResponse.rule:type_name -> ledger.v1.CategoryRule
+	10, // 19: ledger.v1.UpdateCategoryRuleResponse.rule:type_name -> ledger.v1.CategoryRule
+	11, // 20: ledger.v1.ImportService.UploadImportFile:input_type -> ledger.v1.UploadImportFileRequest
+	13, // 21: ledger.v1.ImportService.PreviewImport:input_type -> ledger.v1.PreviewImportRequest
+	18, // 22: ledger.v1.ImportService.CommitImport:input_type -> ledger.v1.CommitImportRequest
+	20, // 23: ledger.v1.ImportService.ListCategoryRules:input_type -> ledger.v1.ListCategoryRulesRequest
+	22, // 24: ledger.v1.ImportService.CreateCategoryRule:input_type -> ledger.v1.CreateCategoryRuleRequest
+	24, // 25: ledger.v1.ImportService.UpdateCategoryRule:input_type -> ledger.v1.UpdateCategoryRuleRequest
+	28, // 26: ledger.v1.ImportService.DeleteCategoryRule:input_type -> ledger.v1.DeleteCategoryRuleRequest
+	26, // 27: ledger.v1.ImportService.RenameRuleTransactions:input_type -> ledger.v1.RenameRuleTransactionsRequest
+	12, // 28: ledger.v1.ImportService.UploadImportFile:output_type -> ledger.v1.UploadImportFileResponse
+	14, // 29: ledger.v1.ImportService.PreviewImport:output_type -> ledger.v1.PreviewImportResponse
+	19, // 30: ledger.v1.ImportService.CommitImport:output_type -> ledger.v1.CommitImportResponse
+	21, // 31: ledger.v1.ImportService.ListCategoryRules:output_type -> ledger.v1.ListCategoryRulesResponse
+	23, // 32: ledger.v1.ImportService.CreateCategoryRule:output_type -> ledger.v1.CreateCategoryRuleResponse
+	25, // 33: ledger.v1.ImportService.UpdateCategoryRule:output_type -> ledger.v1.UpdateCategoryRuleResponse
+	29, // 34: ledger.v1.ImportService.DeleteCategoryRule:output_type -> ledger.v1.DeleteCategoryRuleResponse
+	27, // 35: ledger.v1.ImportService.RenameRuleTransactions:output_type -> ledger.v1.RenameRuleTransactionsResponse
+	28, // [28:36] is the sub-list for method output_type
+	20, // [20:28] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_ledger_v1_import_proto_init() }
@@ -2360,14 +2570,14 @@ func file_ledger_v1_import_proto_init() {
 	file_ledger_v1_transaction_proto_init()
 	file_ledger_v1_import_proto_msgTypes[0].OneofWrappers = []any{}
 	file_ledger_v1_import_proto_msgTypes[6].OneofWrappers = []any{}
-	file_ledger_v1_import_proto_msgTypes[12].OneofWrappers = []any{}
+	file_ledger_v1_import_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ledger_v1_import_proto_rawDesc), len(file_ledger_v1_import_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   26,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -86,6 +86,10 @@ message Transaction {
   string recurring_rule_id = 14;
   // The rule's schedule, set with recurring_rule_id.
   Recurrence recurrence = 15;
+  // A predicted instalment of a card purchase, created when a statement showed an earlier one. It
+  // is upcoming debt whatever its date (never spending or in a balance) until a statement import
+  // matches it to the bank's line, which replaces it.
+  bool predicted = 16;
 }
 
 message Transfer {

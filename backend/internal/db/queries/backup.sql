@@ -3,8 +3,12 @@
 -- restoring household's members.
 
 -- name: BackupWallets :many
-SELECT id, name, currency, initial_balance_minor, hidden, position, archived_at FROM wallets
+SELECT id, name, currency, initial_balance_minor, hidden, position, archived_at, type FROM wallets
 WHERE household_id = @household_id ORDER BY position, created_at, id;
+
+-- name: BackupValuations :many
+SELECT wallet_id, valued_on, value_minor FROM wallet_valuations
+WHERE household_id = @household_id ORDER BY wallet_id, valued_on;
 
 -- name: BackupCategories :many
 SELECT id, kind, name, icon, color, position, archived_at FROM categories
@@ -25,7 +29,7 @@ FROM transfers WHERE household_id = @household_id ORDER BY occurred_on, created_
 
 -- name: BackupTransactions :many
 SELECT id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, recurring_rule_id,
-       occurrence_date, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
+       occurrence_date, prediction_key, prediction_no, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
 FROM transactions WHERE household_id = @household_id ORDER BY occurred_on, created_at, id;
 
 -- name: BackupTransactionLabels :many
@@ -34,7 +38,8 @@ JOIN transactions t ON t.id = tl.transaction_id
 WHERE t.household_id = @household_id ORDER BY tl.transaction_id, tl.label_id;
 
 -- name: BackupBudgets :many
-SELECT id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories FROM budgets
+SELECT id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories,
+       carry_leftover, carry_overspend, rollover_from FROM budgets
 WHERE household_id = @household_id ORDER BY created_at, id;
 
 -- name: BackupBudgetWallets :many
@@ -101,8 +106,12 @@ DELETE FROM labels WHERE household_id = @household_id;
 DELETE FROM categories WHERE household_id = @household_id;
 
 -- name: RestoreWallet :exec
-INSERT INTO wallets (id, household_id, name, currency, initial_balance_minor, hidden, position, archived_at)
-VALUES (@id, @household_id, @name, @currency, @initial_balance_minor, @hidden, @position, @archived_at);
+INSERT INTO wallets (id, household_id, name, currency, initial_balance_minor, hidden, position, archived_at, type)
+VALUES (@id, @household_id, @name, @currency, @initial_balance_minor, @hidden, @position, @archived_at, @type);
+
+-- name: RestoreValuation :exec
+INSERT INTO wallet_valuations (id, household_id, wallet_id, valued_on, value_minor)
+VALUES (@id, @household_id, @wallet_id, @valued_on, @value_minor);
 
 -- name: RestoreCategory :exec
 INSERT INTO categories (id, household_id, kind, name, icon, color, position, archived_at)
@@ -133,15 +142,17 @@ INSERT INTO recurring_rule_labels (rule_id, label_id) VALUES ($1, $2);
 
 -- name: RestoreTransactions :copyfrom
 INSERT INTO transactions (id, household_id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on,
-                          note, recurring_rule_id, occurrence_date, created_by, created_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);
+                          note, recurring_rule_id, occurrence_date, created_by, created_at, prediction_key, prediction_no)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);
 
 -- name: RestoreTransactionLabels :copyfrom
 INSERT INTO transaction_labels (transaction_id, label_id) VALUES ($1, $2);
 
 -- name: RestoreBudget :exec
-INSERT INTO budgets (id, household_id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories)
-VALUES (@id, @household_id, @name, @amount_minor, @currency, @repeat, @start_date, sqlc.narg(end_date), @all_wallets, @all_categories);
+INSERT INTO budgets (id, household_id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories,
+                     carry_leftover, carry_overspend, rollover_from)
+VALUES (@id, @household_id, @name, @amount_minor, @currency, @repeat, @start_date, sqlc.narg(end_date), @all_wallets, @all_categories,
+        @carry_leftover, @carry_overspend, sqlc.narg(rollover_from));
 
 -- name: RestoreBudgetWallets :copyfrom
 INSERT INTO budget_wallets (budget_id, wallet_id) VALUES ($1, $2);
@@ -181,6 +192,7 @@ LEFT JOIN transactions o ON o.transfer_id = t.transfer_id AND o.id <> t.id
 LEFT JOIN wallets ow ON ow.id = o.wallet_id
 WHERE t.household_id = @household_id
   AND t.occurred_on <= @today
+  AND t.prediction_key IS NULL
   AND (sqlc.narg(from_date)::date IS NULL OR t.occurred_on >= sqlc.narg(from_date)::date)
   AND (sqlc.narg(to_date)::date IS NULL OR t.occurred_on <= sqlc.narg(to_date)::date)
   AND (cardinality(@wallet_ids::uuid[]) = 0 OR t.wallet_id = ANY (@wallet_ids::uuid[]))

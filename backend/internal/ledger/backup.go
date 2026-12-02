@@ -23,8 +23,9 @@ import (
 // strings and dates are "YYYY-MM-DD", as everywhere else.
 const (
 	BackupFormat = "ledger-01-backup"
-	// Version 2 added members and creator emails; version 1 files still restore.
-	BackupVersion = 2
+	// Version 2 added members and creator emails; version 3 wallet types, valuations and predicted
+	// instalments. Older files still restore (their wallets become bank wallets).
+	BackupVersion = 3
 	// BackupMaxBytes caps a backup once uncompressed, so a small gzip can't expand without end.
 	BackupMaxBytes = 64 << 20
 )
@@ -40,6 +41,7 @@ type Backup struct {
 	Members []BackupMember `json:"members,omitempty"`
 
 	Wallets          []BackupWallet         `json:"wallets"`
+	Valuations       []BackupValuation      `json:"valuations,omitempty"`
 	Categories       []BackupCategory       `json:"categories"`
 	HiddenCategories []BackupWalletCategory `json:"hidden_categories"`
 	Labels           []BackupLabel          `json:"labels"`
@@ -71,6 +73,14 @@ type BackupWallet struct {
 	Hidden              bool       `json:"hidden"`
 	Position            int32      `json:"position"`
 	ArchivedAt          *time.Time `json:"archived_at,omitempty"`
+	// Empty in files before version 3: bank.
+	Type string `json:"type,omitempty"`
+}
+
+type BackupValuation struct {
+	WalletID   uuid.UUID `json:"wallet_id"`
+	ValuedOn   string    `json:"valued_on"`
+	ValueMinor int64     `json:"value_minor"`
 }
 
 type BackupCategory struct {
@@ -139,6 +149,9 @@ type BackupTransaction struct {
 	CreatedAt       time.Time   `json:"created_at"`
 	LabelIDs        []uuid.UUID `json:"label_ids,omitempty"`
 	CreatedBy       string      `json:"created_by,omitempty"`
+	// A predicted instalment: its purchase and instalment number (version 3).
+	PredictionKey string `json:"prediction_key,omitempty"`
+	PredictionNo  int16  `json:"prediction_no,omitempty"`
 }
 
 type BackupBudget struct {
@@ -153,6 +166,10 @@ type BackupBudget struct {
 	CategoryIDs   []uuid.UUID `json:"category_ids,omitempty"`
 	AllWallets    *bool       `json:"all_wallets,omitempty"`
 	AllCategories *bool       `json:"all_categories,omitempty"`
+	// Rollover; older backups have none.
+	CarryLeftover  bool   `json:"carry_leftover,omitempty"`
+	CarryOverspend bool   `json:"carry_overspend,omitempty"`
+	RolloverFrom   string `json:"rollover_from,omitempty"`
 }
 
 type BackupImportProfile struct {
@@ -239,7 +256,15 @@ func (s *Service) ExportBackup(ctx context.Context, a Actor) (*Backup, error) {
 	}
 	for _, w := range wallets {
 		b.Wallets = append(b.Wallets, BackupWallet{ID: w.ID, Name: w.Name, Currency: strings.TrimSpace(w.Currency),
-			InitialBalanceMinor: w.InitialBalanceMinor, Hidden: w.Hidden, Position: w.Position, ArchivedAt: w.ArchivedAt})
+			InitialBalanceMinor: w.InitialBalanceMinor, Hidden: w.Hidden, Position: w.Position, ArchivedAt: w.ArchivedAt,
+			Type: string(w.Type)})
+	}
+	vals, err := q.BackupValuations(ctx, h)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range vals {
+		b.Valuations = append(b.Valuations, BackupValuation{WalletID: v.WalletID, ValuedOn: money.FormatDate(v.ValuedOn), ValueMinor: v.ValueMinor})
 	}
 	cats, err := q.BackupCategories(ctx, h)
 	if err != nil {
@@ -310,7 +335,7 @@ func (s *Service) ExportBackup(ctx context.Context, a Actor) (*Backup, error) {
 			CategoryID: t.CategoryID, TransferID: t.TransferID, AmountMinor: t.AmountMinor,
 			OccurredOn: money.FormatDate(t.OccurredOn), Note: t.Note, RecurringRuleID: t.RecurringRuleID,
 			OccurrenceDate: optDate(t.OccurrenceDate), CreatedAt: t.CreatedAt, LabelIDs: byTx[t.ID],
-			CreatedBy: t.CreatedByEmail})
+			CreatedBy: t.CreatedByEmail, PredictionKey: deref(t.PredictionKey), PredictionNo: deref(t.PredictionNo)})
 	}
 
 	budgets, err := q.BackupBudgets(ctx, h)
@@ -336,7 +361,8 @@ func (s *Service) ExportBackup(ctx context.Context, a Actor) (*Backup, error) {
 		b.Budgets = append(b.Budgets, BackupBudget{ID: bu.ID, Name: bu.Name, AmountMinor: bu.AmountMinor,
 			Currency: strings.TrimSpace(bu.Currency), Repeat: string(bu.Repeat), StartDate: money.FormatDate(bu.StartDate),
 			EndDate: optDate(bu.EndDate), WalletIDs: budgetWallets[bu.ID], CategoryIDs: budgetCats[bu.ID],
-			AllWallets: &bu.AllWallets, AllCategories: &bu.AllCategories})
+			AllWallets: &bu.AllWallets, AllCategories: &bu.AllCategories,
+			CarryLeftover: bu.CarryLeftover, CarryOverspend: bu.CarryOverspend, RolloverFrom: optDate(bu.RolloverFrom)})
 	}
 
 	profiles, err := q.BackupImportProfiles(ctx, h)
@@ -572,8 +598,30 @@ func restoreBackup(ctx context.Context, q *dbq.Queries, a Actor, b *Backup, curr
 		if err != nil {
 			return err
 		}
+		typ := WalletType(w.Type)
+		if typ == "" {
+			typ = WalletBank
+		}
+		if !validWalletType(typ) {
+			return invalid("content", "wallet %s has unknown type %q", w.ID, w.Type)
+		}
 		if err := q.RestoreWallet(ctx, dbq.RestoreWalletParams{ID: id, HouseholdID: h, Name: w.Name, Currency: cur,
-			InitialBalanceMinor: w.InitialBalanceMinor, Hidden: w.Hidden, Position: w.Position, ArchivedAt: w.ArchivedAt}); err != nil {
+			InitialBalanceMinor: w.InitialBalanceMinor, Hidden: w.Hidden, Position: w.Position, ArchivedAt: w.ArchivedAt,
+			Type: typ}); err != nil {
+			return err
+		}
+	}
+	for _, v := range b.Valuations {
+		w, err := wallets.get(v.WalletID)
+		if err != nil {
+			return err
+		}
+		on, err := money.ParseDate(v.ValuedOn)
+		if err != nil {
+			return invalid("content", "valuation date %q: %v", v.ValuedOn, err)
+		}
+		if err := q.RestoreValuation(ctx, dbq.RestoreValuationParams{ID: newID(), HouseholdID: h, WalletID: w,
+			ValuedOn: on, ValueMinor: v.ValueMinor}); err != nil {
 			return err
 		}
 	}
@@ -730,9 +778,17 @@ func restoreBackup(ctx context.Context, q *dbq.Queries, a Actor, b *Backup, curr
 		if err != nil {
 			return err
 		}
-		rows = append(rows, dbq.RestoreTransactionsParams{ID: id, HouseholdID: h, WalletID: w, Kind: dbq.TransactionKind(t.Kind),
+		row := dbq.RestoreTransactionsParams{ID: id, HouseholdID: h, WalletID: w, Kind: dbq.TransactionKind(t.Kind),
 			CategoryID: cat, TransferID: tr, AmountMinor: t.AmountMinor, OccurredOn: on, Note: t.Note, RecurringRuleID: rule,
-			OccurrenceDate: occ, CreatedBy: by(t.CreatedBy), CreatedAt: t.CreatedAt})
+			OccurrenceDate: occ, CreatedBy: by(t.CreatedBy), CreatedAt: t.CreatedAt}
+		if t.PredictionKey != "" {
+			if t.Kind != string(KindExpense) || t.PredictionNo < 1 {
+				return invalid("content", "transaction %s: only an expense can be a predicted instalment", t.ID)
+			}
+			key, no := t.PredictionKey, t.PredictionNo
+			row.PredictionKey, row.PredictionNo = &key, &no
+		}
+		rows = append(rows, row)
 		ls, err := labels.all(t.LabelIDs)
 		if err != nil {
 			return err
@@ -768,9 +824,21 @@ func restoreBackup(ctx context.Context, q *dbq.Queries, a Actor, b *Backup, curr
 		if err != nil {
 			return err
 		}
+		rollFrom, err := backupOptDate("budget rollover date", bu.RolloverFrom)
+		if err != nil {
+			return err
+		}
+		leftover, overspend := bu.CarryLeftover, bu.CarryOverspend
+		switch {
+		case bu.Repeat == string(RepeatOnce) || !(leftover || overspend):
+			leftover, overspend, rollFrom = false, false, nil
+		case rollFrom == nil:
+			rollFrom = &start
+		}
 		if err := q.RestoreBudget(ctx, dbq.RestoreBudgetParams{ID: id, HouseholdID: h, Name: bu.Name, AmountMinor: bu.AmountMinor,
 			Currency: cur, Repeat: dbq.BudgetRepeat(bu.Repeat), StartDate: start, EndDate: end,
-			AllWallets: budgetAll(bu.AllWallets, bu.WalletIDs), AllCategories: budgetAll(bu.AllCategories, bu.CategoryIDs)}); err != nil {
+			AllWallets: budgetAll(bu.AllWallets, bu.WalletIDs), AllCategories: budgetAll(bu.AllCategories, bu.CategoryIDs),
+			CarryLeftover: leftover, CarryOverspend: overspend, RolloverFrom: rollFrom}); err != nil {
 			return err
 		}
 		ws, err := wallets.all(bu.WalletIDs)
@@ -896,4 +964,12 @@ func (s *Service) ExportTransactionsCsv(ctx context.Context, a Actor, f CsvFilte
 		return nil, 0, err
 	}
 	return buf.Bytes(), len(rows), nil
+}
+
+func deref[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
 }

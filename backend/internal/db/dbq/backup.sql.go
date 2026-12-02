@@ -65,20 +65,24 @@ func (q *Queries) BackupBudgetWallets(ctx context.Context, householdID uuid.UUID
 }
 
 const backupBudgets = `-- name: BackupBudgets :many
-SELECT id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories FROM budgets
+SELECT id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories,
+       carry_leftover, carry_overspend, rollover_from FROM budgets
 WHERE household_id = $1 ORDER BY created_at, id
 `
 
 type BackupBudgetsRow struct {
-	ID            uuid.UUID
-	Name          string
-	AmountMinor   int64
-	Currency      string
-	Repeat        BudgetRepeat
-	StartDate     time.Time
-	EndDate       *time.Time
-	AllWallets    bool
-	AllCategories bool
+	ID             uuid.UUID
+	Name           string
+	AmountMinor    int64
+	Currency       string
+	Repeat         BudgetRepeat
+	StartDate      time.Time
+	EndDate        *time.Time
+	AllWallets     bool
+	AllCategories  bool
+	CarryLeftover  bool
+	CarryOverspend bool
+	RolloverFrom   *time.Time
 }
 
 func (q *Queries) BackupBudgets(ctx context.Context, householdID uuid.UUID) ([]BackupBudgetsRow, error) {
@@ -100,6 +104,9 @@ func (q *Queries) BackupBudgets(ctx context.Context, householdID uuid.UUID) ([]B
 			&i.EndDate,
 			&i.AllWallets,
 			&i.AllCategories,
+			&i.CarryLeftover,
+			&i.CarryOverspend,
+			&i.RolloverFrom,
 		); err != nil {
 			return nil, err
 		}
@@ -447,7 +454,7 @@ func (q *Queries) BackupTransactionLabels(ctx context.Context, householdID uuid.
 
 const backupTransactions = `-- name: BackupTransactions :many
 SELECT id, wallet_id, kind, category_id, transfer_id, amount_minor, occurred_on, note, recurring_rule_id,
-       occurrence_date, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
+       occurrence_date, prediction_key, prediction_no, created_at, coalesce((SELECT u.email FROM users u WHERE u.id = created_by), '')::text AS created_by_email
 FROM transactions WHERE household_id = $1 ORDER BY occurred_on, created_at, id
 `
 
@@ -462,6 +469,8 @@ type BackupTransactionsRow struct {
 	Note            string
 	RecurringRuleID *uuid.UUID
 	OccurrenceDate  *time.Time
+	PredictionKey   *string
+	PredictionNo    *int16
 	CreatedAt       time.Time
 	CreatedByEmail  string
 }
@@ -486,6 +495,8 @@ func (q *Queries) BackupTransactions(ctx context.Context, householdID uuid.UUID)
 			&i.Note,
 			&i.RecurringRuleID,
 			&i.OccurrenceDate,
+			&i.PredictionKey,
+			&i.PredictionNo,
 			&i.CreatedAt,
 			&i.CreatedByEmail,
 		); err != nil {
@@ -549,9 +560,40 @@ func (q *Queries) BackupTransfers(ctx context.Context, householdID uuid.UUID) ([
 	return items, nil
 }
 
+const backupValuations = `-- name: BackupValuations :many
+SELECT wallet_id, valued_on, value_minor FROM wallet_valuations
+WHERE household_id = $1 ORDER BY wallet_id, valued_on
+`
+
+type BackupValuationsRow struct {
+	WalletID   uuid.UUID
+	ValuedOn   time.Time
+	ValueMinor int64
+}
+
+func (q *Queries) BackupValuations(ctx context.Context, householdID uuid.UUID) ([]BackupValuationsRow, error) {
+	rows, err := q.db.Query(ctx, backupValuations, householdID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []BackupValuationsRow{}
+	for rows.Next() {
+		var i BackupValuationsRow
+		if err := rows.Scan(&i.WalletID, &i.ValuedOn, &i.ValueMinor); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const backupWallets = `-- name: BackupWallets :many
 
-SELECT id, name, currency, initial_balance_minor, hidden, position, archived_at FROM wallets
+SELECT id, name, currency, initial_balance_minor, hidden, position, archived_at, type FROM wallets
 WHERE household_id = $1 ORDER BY position, created_at, id
 `
 
@@ -563,6 +605,7 @@ type BackupWalletsRow struct {
 	Hidden              bool
 	Position            int32
 	ArchivedAt          *time.Time
+	Type                WalletType
 }
 
 // Household backups (ledger.ExportBackup / RestoreBackup): every household-scoped ledger row,
@@ -585,6 +628,7 @@ func (q *Queries) BackupWallets(ctx context.Context, householdID uuid.UUID) ([]B
 			&i.Hidden,
 			&i.Position,
 			&i.ArchivedAt,
+			&i.Type,
 		); err != nil {
 			return nil, err
 		}
@@ -694,6 +738,7 @@ LEFT JOIN transactions o ON o.transfer_id = t.transfer_id AND o.id <> t.id
 LEFT JOIN wallets ow ON ow.id = o.wallet_id
 WHERE t.household_id = $1
   AND t.occurred_on <= $2
+  AND t.prediction_key IS NULL
   AND ($3::date IS NULL OR t.occurred_on >= $3::date)
   AND ($4::date IS NULL OR t.occurred_on <= $4::date)
   AND (cardinality($5::uuid[]) = 0 OR t.wallet_id = ANY ($5::uuid[]))
@@ -758,21 +803,26 @@ func (q *Queries) ExportTransactionRows(ctx context.Context, arg ExportTransacti
 }
 
 const restoreBudget = `-- name: RestoreBudget :exec
-INSERT INTO budgets (id, household_id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+INSERT INTO budgets (id, household_id, name, amount_minor, currency, repeat, start_date, end_date, all_wallets, all_categories,
+                     carry_leftover, carry_overspend, rollover_from)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+        $11, $12, $13)
 `
 
 type RestoreBudgetParams struct {
-	ID            uuid.UUID
-	HouseholdID   uuid.UUID
-	Name          string
-	AmountMinor   int64
-	Currency      string
-	Repeat        BudgetRepeat
-	StartDate     time.Time
-	EndDate       *time.Time
-	AllWallets    bool
-	AllCategories bool
+	ID             uuid.UUID
+	HouseholdID    uuid.UUID
+	Name           string
+	AmountMinor    int64
+	Currency       string
+	Repeat         BudgetRepeat
+	StartDate      time.Time
+	EndDate        *time.Time
+	AllWallets     bool
+	AllCategories  bool
+	CarryLeftover  bool
+	CarryOverspend bool
+	RolloverFrom   *time.Time
 }
 
 func (q *Queries) RestoreBudget(ctx context.Context, arg RestoreBudgetParams) error {
@@ -787,6 +837,9 @@ func (q *Queries) RestoreBudget(ctx context.Context, arg RestoreBudgetParams) er
 		arg.EndDate,
 		arg.AllWallets,
 		arg.AllCategories,
+		arg.CarryLeftover,
+		arg.CarryOverspend,
+		arg.RolloverFrom,
 	)
 	return err
 }
@@ -1000,6 +1053,8 @@ type RestoreTransactionsParams struct {
 	OccurrenceDate  *time.Time
 	CreatedBy       *uuid.UUID
 	CreatedAt       time.Time
+	PredictionKey   *string
+	PredictionNo    *int16
 }
 
 const restoreTransfer = `-- name: RestoreTransfer :exec
@@ -1040,9 +1095,33 @@ func (q *Queries) RestoreTransfer(ctx context.Context, arg RestoreTransferParams
 	return err
 }
 
+const restoreValuation = `-- name: RestoreValuation :exec
+INSERT INTO wallet_valuations (id, household_id, wallet_id, valued_on, value_minor)
+VALUES ($1, $2, $3, $4, $5)
+`
+
+type RestoreValuationParams struct {
+	ID          uuid.UUID
+	HouseholdID uuid.UUID
+	WalletID    uuid.UUID
+	ValuedOn    time.Time
+	ValueMinor  int64
+}
+
+func (q *Queries) RestoreValuation(ctx context.Context, arg RestoreValuationParams) error {
+	_, err := q.db.Exec(ctx, restoreValuation,
+		arg.ID,
+		arg.HouseholdID,
+		arg.WalletID,
+		arg.ValuedOn,
+		arg.ValueMinor,
+	)
+	return err
+}
+
 const restoreWallet = `-- name: RestoreWallet :exec
-INSERT INTO wallets (id, household_id, name, currency, initial_balance_minor, hidden, position, archived_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+INSERT INTO wallets (id, household_id, name, currency, initial_balance_minor, hidden, position, archived_at, type)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 `
 
 type RestoreWalletParams struct {
@@ -1054,6 +1133,7 @@ type RestoreWalletParams struct {
 	Hidden              bool
 	Position            int32
 	ArchivedAt          *time.Time
+	Type                WalletType
 }
 
 func (q *Queries) RestoreWallet(ctx context.Context, arg RestoreWalletParams) error {
@@ -1066,6 +1146,7 @@ func (q *Queries) RestoreWallet(ctx context.Context, arg RestoreWalletParams) er
 		arg.Hidden,
 		arg.Position,
 		arg.ArchivedAt,
+		arg.Type,
 	)
 	return err
 }
