@@ -1,5 +1,17 @@
 # @ledger-01/web
 
+## 1.5.0
+
+### Minor Changes
+
+- [#67](https://github.com/franco-roura/ledger-01/pull/67) [`00b91ba`](https://github.com/franco-roura/ledger-01/commit/00b91bae8b71ed8f240e480d353a4c390b97ff10) Thanks [@franco-roura](https://github.com/franco-roura)! - Card statements predict the instalments still to come. Importing a line like "2/6" adds instalments 3 to 6 as predicted expenses on the card, a month apart; they count only as the card's upcoming debt (never spending or in a balance, whatever their date) and show with an hourglass in the Future view. The next statement's review lists the predictions due on it and asks which line each one was, suggesting the line for the same purchase and instalment; that line replaces the prediction. A prediction no line matches stays as upcoming debt, or can be removed with its purchase's later ones when the purchase was paid off early or refunded.
+
+### Patch Changes
+
+- [#73](https://github.com/franco-roura/ledger-01/pull/73) [`8ff340a`](https://github.com/franco-roura/ledger-01/commit/8ff340abf691391fc0152a394561503e6a739d86) Thanks [@franco-roura](https://github.com/franco-roura)! - Dependency updates: React Query, Lucide icons, Recharts and the form resolvers in the web app, and goose (database migrations) in the API.
+- Updated dependencies [[`00b91ba`](https://github.com/franco-roura/ledger-01/commit/00b91bae8b71ed8f240e480d353a4c390b97ff10)]:
+  - @ledger-01/api@1.5.0
+
 ## 1.4.0
 
 ### Minor Changes
